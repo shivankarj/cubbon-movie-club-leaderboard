@@ -34,7 +34,7 @@ create unique index if not exists club_members_display_name_ci
 
 -- Seed known members from November logs. The admin can add members who did not log in November.
 -- Existing log history is untouched.
-do $
+do $$
 declare
   source_table record;
 begin
