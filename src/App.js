@@ -1338,8 +1338,8 @@ export default function App() {
             <span className="text-[#14251F]">CLUB</span>
           </div>
 
-          <div className="w-12 h-12 rounded-xl bg-[#E9DFC9] border border-[#C9A96B]/70 flex items-center justify-center p-2">
-            <span className="text-3xl leading-none" role="img" aria-label="Detective">🕵️</span>
+          <div className="w-12 h-12 rounded-full bg-[#F4F0E7] border border-[#D8D0C2] flex items-center justify-center p-2">
+            <span className="text-3xl leading-none" role="img" aria-label="Film camera">🎬</span>
           </div>
         </div>
 
