@@ -34,11 +34,29 @@ create unique index if not exists club_members_display_name_ci
 
 -- Seed known members from November logs. The admin can add members who did not log in November.
 -- Existing log history is untouched.
-insert into public.club_members (display_name)
-select distinct trim(name)
-from public.movie_logs_november
-where name is not null and trim(name) <> ''
-on conflict do nothing;
+do $
+declare
+  source_table record;
+begin
+  -- Discover every public movie_logs_* table that has a name column.
+  -- This includes members from earlier months even if they were inactive in November.
+  for source_table in
+    select distinct c.table_name
+    from information_schema.columns c
+    where c.table_schema = 'public'
+      and c.table_name like 'movie_logs_%'
+      and c.column_name = 'name'
+  loop
+    execute format(
+      'insert into public.club_members (display_name)
+       select distinct trim(name)
+       from public.%I
+       where name is not null and trim(name) <> ''''
+       on conflict do nothing',
+      source_table.table_name
+    );
+  end loop;
+end $;
 
 create table if not exists public.club_admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
