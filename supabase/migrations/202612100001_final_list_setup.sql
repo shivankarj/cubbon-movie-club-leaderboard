@@ -56,7 +56,8 @@ begin
       source_table.table_name
     );
   end loop;
-end $;
+end;
+$;
 
 create table if not exists public.club_admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
