@@ -32,7 +32,8 @@ create table if not exists public.club_members (
 create unique index if not exists club_members_display_name_ci
   on public.club_members (lower(trim(display_name)));
 
--- Seed the registry from existing member names. Existing log history is untouched.
+-- Seed known members from November logs. The admin can add members who did not log in November.
+-- Existing log history is untouched.
 insert into public.club_members (display_name)
 select distinct trim(name)
 from public.movie_logs_november
@@ -73,7 +74,7 @@ create table if not exists public.club_settings (
 );
 
 insert into public.club_settings (setting_key, setting_value)
-values ('top10_deadline', '{"deadline":"2026-12-31T23:59:59+05:30"}'::jsonb)
+values ('top10_deadline', '{"deadline":"2027-01-10T23:59:59+05:30"}'::jsonb)
 on conflict (setting_key) do nothing;
 
 -- Security-definer helpers avoid recursive RLS checks on club_admins.
