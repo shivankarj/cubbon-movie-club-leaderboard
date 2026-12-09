@@ -44,6 +44,8 @@ export default function FinalListHome({ logs = [], onSelectUser }) {
         </div>
       </section>
 
+      <p className="px-3 py-2 text-[10px] leading-relaxed border" style={{ background: "#FFF8E9", borderColor: "#E4D4B7", color: "#7A6344", fontFamily: "Arial, sans-serif" }}>PREVIEW NOTE · The leaderboard is temporarily reading the existing November log feed. We will connect the full 2026 annual data once the December data source is confirmed.</p>
+
       <section className="px-1">
         <div className="flex items-end justify-between gap-3 border-b pb-3" style={{ borderColor: ink }}>
           <div><p className="text-[10px] uppercase tracking-[.25em]" style={{ color: accent, fontFamily: 'Arial, sans-serif' }}>The scoreboard</p><h2 className="text-3xl sm:text-4xl mt-1">The leaderboard</h2></div>
