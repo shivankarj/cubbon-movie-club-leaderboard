@@ -124,6 +124,7 @@ alter table public.club_settings enable row level security;
 
 -- Member names can be shown publicly, but account mappings remain private.
 grant select (id, display_name, is_active) on public.club_members to anon, authenticated;
+grant all on public.club_members to authenticated;
 drop policy if exists "Active member names are public" on public.club_members;
 create policy "Active member names are public"
   on public.club_members for select
@@ -146,6 +147,7 @@ create policy "Admins manage admin roster"
 
 -- Published lists are visible to everyone; a member can see their own draft.
 grant select on public.top10_lists to anon, authenticated;
+grant insert, update, delete on public.top10_lists to authenticated;
 drop policy if exists "Published lists or own list are readable" on public.top10_lists;
 create policy "Published lists or own list are readable"
   on public.top10_lists for select
@@ -184,7 +186,8 @@ create policy "Admins delete lists"
   to authenticated
   using (public.is_club_admin());
 
-grant select, insert, update, delete on public.top10_items to authenticated;
+grant select on public.top10_items to anon, authenticated;
+grant insert, update, delete on public.top10_items to authenticated;
 drop policy if exists "Items readable with visible list" on public.top10_items;
 create policy "Items readable with visible list"
   on public.top10_items for select
