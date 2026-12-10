@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import authClient from './supabaseAuthClient';
 
 const url = process.env.REACT_APP_SUPABASE_URL || 'https://tbaqzcxftntsaoxjhvzw.supabase.co';
 const key = process.env.REACT_APP_SUPABASE_ANON_KEY || '';
-const supabase = createClient(url, key);
+const supabase = authClient;
 const ink = '#252923', paper = '#F4F0E7', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
 const deadlineFallback = '2027-01-10T23:59:59+05:30';
 
