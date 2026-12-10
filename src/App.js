@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import FinalListPortal from './FinalListPortal';
 import { createClient } from '@supabase/supabase-js';
 
 // Browser polyfill so browser runtimes never throw on process.env
@@ -201,11 +200,11 @@ const isForeignCinema = (languageStr = '', countryStr = '', originalLanguage = '
 };
 
 export const MYSTERY_TIERS = {
-  MASTERMIND: { label: 'MASTERMIND', icon: '🧠', min: 20, color: '#6B1820', border: '#6B1820', bg: 'rgba(126, 34, 206, 0.2)' },
-  SERIAL_KILLER: { label: 'SERIAL KILLER', icon: '🩸', min: 15, color: '#6B1820', border: '#6B1820', bg: 'rgba(107, 24, 32, 0.14)' },
-  MURDERER: { label: 'MURDERER', icon: '🔪', min: 10, color: '#6B1820', border: '#49382D', bg: 'rgba(34, 197, 94, 0.2)' },
-  SUSPECT: { label: 'SUSPECT', icon: '🕵️', min: 5, color: '#6B1820', border: '#C9A96B', bg: 'rgba(201, 169, 107, 0.2)' },
-  EYE_WITNESS: { label: 'EYEWITNESS', icon: '👁️', min: 0, color: '#14251F', border: '#49382D', bg: 'rgba(71, 85, 105, 0.2)' },
+  MASTERMIND: { label: 'MASTERMIND', icon: '🧠', min: 20, color: '#B64D36', border: '#B64D36', bg: 'rgba(126, 34, 206, 0.2)' },
+  SERIAL_KILLER: { label: 'SERIAL KILLER', icon: '🩸', min: 15, color: '#B64D36', border: '#B64D36', bg: 'rgba(107, 24, 32, 0.14)' },
+  MURDERER: { label: 'MURDERER', icon: '🔪', min: 10, color: '#B64D36', border: '#252923', bg: 'rgba(34, 197, 94, 0.2)' },
+  SUSPECT: { label: 'SUSPECT', icon: '🕵️', min: 5, color: '#B64D36', border: '#D8D0C2', bg: 'rgba(201, 169, 107, 0.2)' },
+  EYE_WITNESS: { label: 'EYEWITNESS', icon: '👁️', min: 0, color: '#252923', border: '#252923', bg: 'rgba(71, 85, 105, 0.2)' },
 };
 
 export const getMemberTier = (filmCount) => {
@@ -239,8 +238,8 @@ const MoviePoster = ({ src, title, className, style }) => {
         className={className}
         style={{
           ...style,
-          backgroundColor: '#14251F',
-          border: '1px solid #49382D',
+          backgroundColor: '#252923',
+          border: '1px solid #252923',
           borderRadius: '8px',
           display: 'flex',
           flexDirection: 'column',
@@ -252,7 +251,7 @@ const MoviePoster = ({ src, title, className, style }) => {
         }}
       >
         <span style={{ fontSize: '24px', marginBottom: '6px' }}>🎃</span>
-        <span style={{ fontSize: '11px', fontWeight: '800', color: '#C9A96B', lineHeight: '1.2' }}>
+        <span style={{ fontSize: '11px', fontWeight: '800', color: '#D8D0C2', lineHeight: '1.2' }}>
           {title}
         </span>
       </div>
@@ -282,6 +281,7 @@ export default function App() {
 
   // Authentication States
   const [passwordInput, setPasswordInput] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [authError, setAuthError] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -344,10 +344,10 @@ export default function App() {
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      // Set The Final List page title
-      document.title = 'Cubbon Movie Club | The Final List 2026';
+      // Set Halloween Page Title
+      document.title = 'Cubbon Movie Club | Mystery Month December';
 
-      // The Final List favicon
+      // Mystery Month detective favicon
       const detectiveSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="82">🕵️‍♂️</text></svg>`;
       const faviconUrl = `data:image/svg+xml,${encodeURIComponent(detectiveSvg)}`;
 
@@ -379,6 +379,21 @@ export default function App() {
     loadScript('https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js').catch((err) =>
       console.warn('Preloading html-to-image CDN:', err)
     );
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    authClient.auth.getSession().then(async ({ data }) => {
+      if (!active || !data.session) return;
+      const { data: isAdmin } = await authClient.rpc('is_club_admin');
+      if (active && isAdmin) setIsAuthenticated(true);
+    });
+    const { data: listener } = authClient.auth.onAuthStateChange(async (_event, session) => {
+      if (!session) { setIsAuthenticated(false); return; }
+      const { data: isAdmin } = await authClient.rpc('is_club_admin');
+      if (active) setIsAuthenticated(Boolean(isAdmin));
+    });
+    return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
 
   useEffect(() => {
@@ -1115,17 +1130,31 @@ export default function App() {
     }
   };
 
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault();
-    setAuthError(true);
-    showToast('Use the verified administrator login on The Final List home page.', 'error');
+    setAuthError(false);
+    const { error } = await authClient.auth.signInWithPassword({ email: adminEmail.trim(), password: passwordInput });
+    if (error) { setAuthError(true); showToast(error.message, 'error'); return; }
+    const { data: isAdmin, error: verifyError } = await authClient.rpc('is_club_admin');
+    if (verifyError || !isAdmin) {
+      await authClient.auth.signOut();
+      setAuthError(true);
+      showToast(verifyError?.message || 'Administrator access required.', 'error');
+      return;
+    }
+    setIsAuthenticated(true);
+    setPasswordInput('');
+    setCurrentPage('admin');
+    showToast('Final List administrator access verified.', 'success');
   };
 
-  const handleAdminLogout = () => {
+  const handleAdminLogout = async () => {
+    await authClient.auth.signOut();
     setIsAuthenticated(false);
+    setAdminEmail('');
     setPasswordInput('');
     setCurrentPage('public');
-    showToast('Admin logged out. Curator Gate locked.', 'info');
+    showToast('Admin logged out.', 'info');
   };
 
   const handleLogMovie = async (e) => {
@@ -1135,7 +1164,7 @@ export default function App() {
     try {
       setIsPublishing(true);
 
-      const fetchedGenre = scannedMovieData?.genre || 'Mystery Month Selection';
+      const fetchedGenre = scannedMovieData?.genre || 'December Selection';
       const fetchedDirector = scannedMovieData?.director || 'Production Syncing';
       const fetchedStars = scannedMovieData?.stars || 'Cast Populating';
       const fetchedRating = scannedMovieData?.rating || '★ —';
@@ -1186,9 +1215,9 @@ export default function App() {
         created_at: new Date().toISOString(),
       };
 
-      const { data: logResult, error } = await authClient.functions.invoke('admin-manage-december-logs', { body: { action: 'create', log: newLogEntry } });
+      const { data: saveResult, error } = await authClient.functions.invoke('admin-manage-december-logs', { body: { action: 'create', log: newLogEntry } });
       if (error) throw error;
-      if (logResult?.error) throw new Error(logResult.error);
+      if (saveResult?.error) throw new Error(saveResult.error);
 
       // Reset form states
       setMovieTitle('');
@@ -1217,7 +1246,7 @@ export default function App() {
 
   const handleDeleteLog = (logId, title) => {
     setConfirmDialog({
-      title: 'Delete movie entry?',
+      title: 'Delete December Entry?',
       message: `Are you sure you want to remove "${title}" from the December logs?`,
       onConfirm: async () => {
         try {
@@ -1238,9 +1267,9 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen font-sans antialiased ${currentPage === 'public' ? 'text-[#252923]' : 'text-[#252923]'}`}
-      style={currentPage === 'public' ? { backgroundColor: '#F4F0E7' } : {
-        backgroundColor: '#E9DFC9',
+      className={`min-h-screen font-sans antialiased ${currentPage === 'public' ? 'bg-white text-[#171717]' : 'text-[#252923]'}`}
+      style={currentPage === 'public' ? { backgroundColor: '#ffffff' } : {
+        backgroundColor: '#F4F0E7',
         backgroundImage: `
           linear-gradient(rgba(73, 56, 45, 0.045) 1px, transparent 1px),
           linear-gradient(90deg, rgba(73, 56, 45, 0.045) 1px, transparent 1px)
@@ -1249,43 +1278,43 @@ export default function App() {
         backgroundAttachment: 'fixed',
       }}
     >
-      {/* SPOOKY TOAST NOTIFICATION BOX */}
+      {/* FINAL LIST NOTIFICATION */}
       {toastMessage && (
         <div
           className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md transition-all animate-bounce"
           style={{
             backgroundColor: toastMessage.type === 'error' ? 'rgba(76, 5, 14, 0.95)' : 'rgba(18, 4, 6, 0.95)',
-            borderColor: toastMessage.type === 'error' ? '#f43f5e' : '#6B1820',
+            borderColor: toastMessage.type === 'error' ? '#f43f5e' : '#B64D36',
             boxShadow: '0 0 25px rgba(107, 24, 32, 0.16)',
           }}
         >
           <span className="text-lg">
             {toastMessage.type === 'error' ? '🩸' : toastMessage.type === 'success' ? '🎃' : '🔮'}
           </span>
-          <span className="text-xs font-bold tracking-wide text-[#E9DFC9]">{toastMessage.text}</span>
-          <button onClick={() => setToastMessage(null)} className="text-[#6B1820] hover:text-[#14251F] text-xs ml-2">
+          <span className="text-xs font-bold tracking-wide text-[#F4F0E7]">{toastMessage.text}</span>
+          <button onClick={() => setToastMessage(null)} className="text-[#B64D36] hover:text-[#252923] text-xs ml-2">
             ✕
           </button>
         </div>
       )}
 
-      {/* SPOOKY CONFIRMATION DIALOG MODAL */}
+      {/* FINAL LIST CONFIRMATION */}
       {confirmDialog && (
-        <div className="fixed inset-0 z-50 bg-[#14251F]/90 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#14251F] border-2 border-[#6B1820] rounded-2xl max-w-sm w-full p-6 shadow-[0_0_35px_rgba(107, 24, 32,0.3)] text-center">
+        <div className="fixed inset-0 z-50 bg-[#252923]/90 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#252923] border-2 border-[#B64D36] rounded-2xl max-w-sm w-full p-6 shadow-[0_0_35px_rgba(107, 24, 32,0.3)] text-center">
             <div className="text-3xl mb-2">💀</div>
-            <h3 className="text-lg font-black text-[#E9DFC9]">{confirmDialog.title}</h3>
-            <p className="text-xs text-[#E9DFC9]/80 mt-2 mb-6">{confirmDialog.message}</p>
+            <h3 className="text-lg font-black text-[#F4F0E7]">{confirmDialog.title}</h3>
+            <p className="text-xs text-[#F4F0E7]/80 mt-2 mb-6">{confirmDialog.message}</p>
             <div className="flex gap-3 justify-center">
               <button
                 onClick={confirmDialog.onCancel}
-                className="px-4 py-2 rounded-xl bg-[#14251F] border border-[#C9A96B]/60 text-xs font-bold text-[#E9DFC9] hover:text-white uppercase tracking-wider"
+                className="px-4 py-2 rounded-xl bg-[#252923] border border-[#D8D0C2]/60 text-xs font-bold text-[#F4F0E7] hover:text-white uppercase tracking-wider"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmDialog.onConfirm}
-                className="px-4 py-2 rounded-xl bg-[#6B1820] hover:bg-[#49382D] text-xs font-black text-[#E9DFC9] uppercase tracking-wider shadow-lg"
+                className="px-4 py-2 rounded-xl bg-[#B64D36] hover:bg-[#252923] text-xs font-black text-[#F4F0E7] uppercase tracking-wider shadow-lg"
               >
                 Delete
               </button>
@@ -1306,20 +1335,42 @@ export default function App() {
             <span className="text-[#252923]">CLUB</span>
           </div>
 
-          <div className="w-12 h-12 rounded-full bg-[#F4F0E7] border border-[#D8D0C2] flex items-center justify-center p-2">
-            <span className="text-3xl leading-none" role="img" aria-label="Film camera">🎞️</span>
+          <div className="w-12 h-12 rounded-xl bg-[#F4F0E7] border border-[#D8D0C2]/70 flex items-center justify-center p-2">
+            <span className="text-3xl leading-none" role="img" aria-label="Detective">🕵️</span>
           </div>
         </div>
 
         <div className="flex w-auto shrink-0 items-center justify-end gap-2 sm:gap-3 ml-auto">
           {currentPage === 'public' ? (
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => document.getElementById('final-list-admin-login')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-                className="text-[10px] font-bold tracking-widest uppercase text-[#B64D36] hover:text-[#B64D36] border border-[#D8D0C2]/60 bg-[#B64D36]/10 px-3.5 py-2 rounded-xl transition-all shadow-sm"
-              >
-                <span className="inline-flex items-center gap-1.5">ADMIN <span className="text-base leading-none" role="img" aria-label="Administrator">✳</span></span>
-              </button>
+              {isAuthenticated ? (
+                <>
+                  <button
+                    onClick={() => setCurrentPage('admin')}
+                    className="text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#B64D36] bg-[#B64D36]/20 px-3 py-1.5 rounded-xl transition-all shadow-sm"
+                  >
+                    <span className="inline-flex items-center gap-1.5">PANEL <span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span>
+                  </button>
+                  <button
+                    onClick={handleAdminLogout}
+                    className="text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#D8D0C2]/70 bg-[#B64D36]/10 px-2.5 py-1.5 rounded-xl transition-all"
+                    title="Lock Admin Portal"
+                  >
+                    🔒 LOGOUT
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => {
+                    setPasswordInput('');
+                    setAuthError(false);
+                    setCurrentPage('login');
+                  }}
+                  className="text-[10px] font-bold tracking-widest uppercase text-[#B64D36] hover:text-[#B64D36] border border-[#D8D0C2]/60 bg-[#B64D36]/10 px-3.5 py-2 rounded-xl transition-all shadow-sm"
+                >
+                  <span className="inline-flex items-center gap-1.5">ADMIN <span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-2">
@@ -1346,30 +1397,435 @@ export default function App() {
       {/* MAIN CONTAINER */}
       <main className="max-w-4xl mx-auto p-4 md:p-8">
         {currentPage === 'public' && (
-          <FinalListPortal logs={logs} onSelectUser={setSelectedUser} onOpenMovieAdmin={() => { setIsAuthenticated(true); setCurrentPage('admin'); }} />
+          <div className="space-y-6">
+            {/* REPLACEABLE THE FINAL LIST BANNER IMAGE: upload a new file as public/final-list-banner.jpg */}
+            <div className="mb-0 overflow-hidden border border-[#D8D0C2]/70 bg-[#252923]">
+              <img
+                src="/mystery-month-banner.jpg"
+                alt="The Final List banner"
+                className="block w-full max-h-64 object-cover"
+                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+              />
+            </div>
+            {/* THE FINAL LIST THEME BANNER */}
+            <div className="text-left pt-2 pb-4 border-b border-[#D8D0C2]/70">
+              <div
+                className="text-2xl md:text-4xl font-bold tracking-widest uppercase flex flex-col gap-1 leading-none"
+                style={{ fontFamily: "'Syncopate', sans-serif" }}
+              >
+                <span className="text-[#B64D36]">THE FINAL LIST</span>
+                <span className="text-[#252923]">DECEMBER</span>
+              </div>
+              <p
+                className="text-[11px] font-extrabold tracking-widest text-[#252923] mt-3 uppercase flex items-center gap-2"
+                style={{ fontFamily: "'Syncopate', sans-serif" }}
+              >
+                <span>GET. SET. LOG.</span>
+              </p>
+            </div>
+
+            {loading ? (
+              <div
+                className="text-center py-16 text-xs font-bold tracking-widest text-[#B64D36] uppercase animate-pulse"
+                style={{ fontFamily: "'Syncopate', sans-serif" }}
+              >
+                🔮 Loading December film logs...
+              </div>
+            ) : (
+              <>
+                {/* 🏆 LEADERBOARD VIEW BLOCK */}
+                <section id="leaderboard" className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black pb-4">
+                    <h2 className="text-2xl md:text-3xl font-black tracking-[-0.04em] text-[#252923] uppercase" style={{ fontFamily: "'Syncopate', sans-serif" }}>
+                      LEADERBOARD
+                    </h2>
+
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto sm:ml-auto">
+                      <button
+                        type="button"
+                        onClick={() => setLeaderboardSort('points')}
+                        className={`text-xs font-bold px-3 py-2 rounded-xl border transition-all flex items-center justify-center gap-1.5 ${
+                          leaderboardSort === 'points'
+                            ? 'bg-[#F4F0E7] text-[#B64D36] border-[#D8D0C2]/60'
+                            : 'bg-[#F4F0E7] text-[#252923] border-[#D8D0C2]/60 hover:text-[#B64D36] hover:border-[#B64D36]'
+                        }`}
+                      >
+                        <span>🔥</span> By Points
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLeaderboardSort('films')}
+                        className={`text-xs font-bold px-3 py-2 rounded-xl border transition-all flex items-center justify-center gap-1.5 ${
+                          leaderboardSort === 'films'
+                            ? 'bg-[#F4F0E7] text-[#B64D36] border-[#D8D0C2]/60'
+                            : 'bg-[#F4F0E7] text-[#252923] border-[#D8D0C2]/60 hover:text-[#B64D36] hover:border-[#B64D36]'
+                        }`}
+                      >
+                        <span>🎞️</span> By Films
+                      </button>
+                    </div>
+
+                    {isAuthenticated && (
+                      <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+                        <button
+                          onClick={() => handleDownloadLeaderboardImage('points')}
+                          disabled={isExporting || leaderboardByPoints.length === 0}
+                          className="text-[10px] font-extrabold tracking-widest uppercase text-[#B64D36] hover:text-[#B64D36] bg-[#F4F0E7] border border-[#D8D0C2]/70 px-3 py-2 rounded-xl transition-all disabled:opacity-40 flex items-center gap-1.5 shadow-[0_0_15px_rgba(107, 24, 32,0.15)]"
+                        >
+                          <span>🔥</span>
+                          <span>{isExporting && exportType === 'points' ? 'Exporting...' : 'Story: Points'}</span>
+                        </button>
+                        <button
+                          onClick={() => handleDownloadLeaderboardImage('films')}
+                          disabled={isExporting || leaderboardByFilms.length === 0}
+                          className="text-[10px] font-extrabold tracking-widest uppercase text-[#252923] hover:text-[#252923] bg-[#F4F0E7] border border-[#D8D0C2]/60 px-3 py-2 rounded-xl transition-all disabled:opacity-40 flex items-center gap-1.5"
+                        >
+                          <span>🎞️</span>
+                          <span>{isExporting && exportType === 'films' ? 'Exporting...' : 'Story: Films'}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {leaderboard.length === 0 ? (
+                    <div className="text-sm text-[#252923] bg-[#F4F0E7] border border-[#D8D0C2]/60 p-8 rounded-xl text-center">
+                      The mystery remains unsolved. Unlock the Admin gate to log December films!
+                    </div>
+                  ) : (
+                    <div className="bg-[#F4F0E7] border border-[#D8D0C2] rounded-2xl divide-y divide-[#D8D0C2]/60 overflow-hidden shadow-md">
+                      {leaderboard.map((member, idx) => (
+                        <div
+                          key={member.name}
+                          className="p-4 sm:p-5 flex items-center justify-between hover:bg-[#D8D0C2]/15 transition-colors gap-3"
+                        >
+                          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 mr-1 sm:mr-3">
+                            <span
+                              className={`w-6 h-6 sm:w-7 sm:h-7 rounded flex items-center justify-center font-black text-xs sm:text-sm shrink-0 ${
+                                idx === 0
+                                  ? 'bg-[#D8D0C2] text-[#252923] shadow-[0_0_10px_rgba(201, 169, 107,0.35)]'
+                                  : 'bg-[#F4F0E7] text-[#B64D36] border border-[#D8D0C2]/40'
+                              }`}
+                            >
+                              {idx + 1}
+                            </span>
+
+                            <img
+                              crossOrigin="anonymous"
+                              src={getMemberAvatar(member.name)}
+                              alt={member.name}
+                              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#F4F0E7] border border-[#D8D0C2]/70 p-0.5 object-contain shrink-0"
+                            />
+
+                            <div>
+                              <h3
+                                onClick={() => setSelectedUser(member.name)}
+                                className="font-extrabold text-[#252923] text-sm sm:text-base hover:underline hover:text-[#B64D36] select-none cursor-pointer leading-snug"
+                              >
+                                {member.name}
+                              </h3>
+
+                              <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mt-0.5 flex items-baseline gap-2 whitespace-nowrap">
+                                <span
+                                  className={
+                                    leaderboardSort === 'points'
+                                      ? 'text-[#B64D36] font-black text-xs'
+                                      : 'text-[#252923] font-semibold'
+                                  }
+                                >
+                                  {member.points} points
+                                </span>
+                                <span className="text-[#252923]/50 font-normal select-none">•</span>
+                                <span
+                                  className={
+                                    leaderboardSort === 'films'
+                                      ? 'text-[#B64D36] font-black text-xs'
+                                      : 'text-[#252923] font-semibold'
+                                  }
+                                >
+                                  {member.count} Film{member.count > 1 ? 's' : ''}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex -space-x-1.5 sm:-space-x-2 overflow-hidden p-0.5 shrink-0">
+                            {member.movies.slice(0, 4).map((mov, i) => (
+                              <MoviePoster
+                                key={i}
+                                src={mov.poster}
+                                title={mov.title}
+                                className="w-7 h-10 sm:w-8 sm:h-12 object-cover rounded border border-[#D8D0C2]"
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                {/* 🎬 DECEMBER FILM FEED */}
+                <section id="movie-log" className="space-y-7 pt-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b-2 border-black pb-4">
+                    <h2 className="text-2xl md:text-3xl font-black tracking-[-0.04em] text-[#252923]" style={{ fontFamily: "'Syncopate', sans-serif" }}>
+                      LOGGED ({logs.length})
+                    </h2>
+
+                    <div className="grid grid-cols-2 gap-2.5 w-full sm:flex sm:w-auto items-center">
+                      <button
+                        onClick={() => setSortByRating(!sortByRating)}
+                        className={`text-xs font-bold px-3 py-2 rounded-xl border transition-all flex items-center justify-center gap-1.5 ${
+                          sortByRating
+                            ? 'bg-[#B64D36] text-[#F4F0E7] border-[#B64D36]'
+                            : 'bg-[#F4F0E7] text-[#252923] border-[#D8D0C2]/60 hover:text-[#B64D36] hover:border-[#B64D36]'
+                        }`}
+                      >
+                        <span>★</span>
+                        <span className="truncate">Sort by Rating</span>
+                      </button>
+
+                      <div className="relative w-full sm:w-48">
+                        <select
+                          value={selectedMemberFilter}
+                          onChange={(e) => setSelectedMemberFilter(e.target.value)}
+                          className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl px-3 py-2 pr-7 text-xs text-[#252923] focus:outline-none focus:border-[#B64D36] font-medium cursor-pointer appearance-none truncate"
+                        >
+                          <option value="">Filter by Member</option>
+                          {uniqueMembers.map((name) => (
+                            <option key={name} value={name} className="bg-[#F4F0E7] text-[#252923]">
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#B64D36] text-[10px]">
+                          ▼
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {processedLogs.length === 0 ? (
+                    <div className="text-sm text-[#252923] bg-[#F4F0E7] border border-[#D8D0C2]/60 p-6 rounded-xl text-center">
+                      {selectedMemberFilter ? `No horror entries found for ${selectedMemberFilter}.` : 'No movies logged yet.'}
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-[#D8D0C2]/50 space-y-8 sm:space-y-12">
+                      {processedLogs.map((log) => (
+                        <div
+                          key={`${log.name}-${log.movie}-${Math.random()}`}
+                          className="flex flex-col space-y-3 sm:space-y-4 pt-8 sm:pt-10 first:pt-0"
+                        >
+                          <div>
+                            <h3 className="text-2xl sm:text-3xl font-black text-[#252923] tracking-tight">
+                              {log.movie}
+                            </h3>
+                            <div className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-[#B64D36] tracking-wide mt-1">
+                              <span className="break-words">{log.genre}</span>
+                              {log.rating && (
+                                <>
+                                  <span className="text-gray-500 select-none">•</span>
+                                  <span className="whitespace-nowrap font-bold text-[#B64D36]">
+                                    {log.rating}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* 1. LOGGED BY */}
+                          <div className="inline-flex items-center flex-wrap gap-2 pt-1">
+                            <span className="text-[11px] font-extrabold leading-6 text-[#B64D36] uppercase tracking-[0.18em]">
+                              LOGGED BY
+                            </span>
+                            <img
+                              crossOrigin="anonymous"
+                            src={getMemberAvatar(log.name)}
+                              alt=""
+                              className="w-8 h-8 rounded-full bg-[#F4F0E7] border border-[#D8D0C2]/70 p-0.5 object-contain shrink-0"
+                            />
+                            <button
+                              onClick={() => setSelectedUser(log.name)}
+                              className="text-base font-black leading-6 text-[#252923] hover:text-[#B64D36] tracking-wide transition-colors"
+                            >
+                              {log.name}
+                            </button>
+                          </div>
+
+                          {/* 2. STREAM ON BADGES */}
+                          {log.watch_providers && log.watch_providers.length > 0 && (
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 pt-0.5">
+                              <span className="text-[10px] font-bold text-[#252923]/75 uppercase tracking-widest shrink-0 self-start sm:self-auto">
+                                STREAM ON:
+                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                {log.watch_providers.slice(0, 4).map((provider, idx) => {
+                                  let providerObj = provider;
+                                  if (typeof provider === 'string') {
+                                    try {
+                                      providerObj = JSON.parse(provider);
+                                    } catch (e) {
+                                      providerObj = { name: provider, logo: null };
+                                    }
+                                  }
+                                  const rawProviderName = providerObj?.name || 'Platform';
+                                  const providerName = /amazon\s*(prime\s*)?(video)?/i.test(rawProviderName) ? 'Prime' : rawProviderName;
+                                  const providerLogo = providerObj?.logo || null;
+
+                                  return (
+                                    <span
+                                      key={idx}
+                                      className="inline-flex items-center gap-1.5 h-6 bg-[#F4F0E7] border border-[#D8D0C2]/60 text-[#252923] text-[10px] font-bold px-2.5 rounded-lg shrink-0 select-none"
+                                    >
+                                      {providerLogo ? (
+                                        <img
+                                          src={providerLogo}
+                                          alt={providerName}
+                                          className="w-3.5 h-3.5 rounded object-cover shrink-0"
+                                        />
+                                      ) : (
+                                        <span className="text-[11px]">📺</span>
+                                      )}
+                                      <span className="truncate max-w-[110px] sm:max-w-none">{providerName}</span>
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 3. POINTS AND STACKABLE BREAKDOWN CHIPS */}
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <span className="text-[10px] font-bold text-[#252923]/75 uppercase tracking-widest">
+                              POINTS:
+                            </span>
+                            <span className="text-sm font-black text-[#252923]/75">{log.points || 1}</span>
+                            {log.bonuses && log.bonuses.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 ml-1">
+                                {log.bonuses.map((bonusTag, bIdx) => (
+                                  <span
+                                    key={bIdx}
+                                    className="text-[10px] font-bold bg-[#F4F0E7] border border-[#D8D0C2] text-[#252923]/75 px-2 py-0.5 rounded-md"
+                                  >
+                                    {bonusTag}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Movie Poster */}
+                          <div className="w-full max-w-md -mt-1">
+                            <MoviePoster
+                              src={log.poster}
+                              title={log.movie}
+                              className="block h-[520px] max-h-[520px] w-auto max-w-full object-contain"
+                            />
+                          </div>
+
+                          {/* Metadata Details & Review */}
+                          <div className="space-y-3 sm:space-y-4 max-w-md sm:max-xl">
+                            <div className="space-y-1 text-sm text-[#252923] font-medium">
+                              <p>
+                                <span className="text-[#252923]/75 font-bold uppercase tracking-wider text-[11px] mr-1.5">
+                                  Director:
+                                </span>{' '}
+                                {log.director}
+                              </p>
+                              <p>
+                                <span className="text-[#252923]/75 font-bold uppercase tracking-wider text-[11px] mr-1.5">
+                                  Stars:
+                                </span>{' '}
+                                {log.stars}
+                              </p>
+                              <p>
+                                <span className="text-[#252923]/75 font-bold uppercase tracking-wider text-[11px] mr-1.5">
+                                  Rating:
+                                </span>{' '}
+                                <span className="text-[#252923]/75 font-bold">{log.rating}</span>
+                              </p>
+                              <p>
+                                <span className="text-[#252923]/75 font-bold uppercase tracking-wider text-[11px] mr-1.5">
+                                  Logged On:
+                                </span>{' '}
+                                <span className="text-[#252923] font-medium">
+                                  {log.date_logged || 'Prior Entry'}
+                                </span>
+                              </p>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-[#252923]">
+                                {log.review ? 'Review' : 'Plot Summary'}
+                              </span>
+                              {log.review ? (
+                                <p className="text-sm text-[#252923] leading-relaxed bg-[#F4F0E7] p-4 rounded-xl border border-[#D8D0C2]/70 italic border-l-2 border-[#B64D36] whitespace-pre-line">
+                                  "{log.review}"
+                                </p>
+                              ) : (
+                                <p className="text-sm text-[#252923]/85 leading-relaxed bg-[#F4F0E7] p-4 rounded-xl border border-[#D8D0C2]/70 whitespace-pre-line">
+                                  {log.plot}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="pt-2 flex items-center justify-end gap-4">
+                              {isAuthenticated && (
+                                <button
+                                  onClick={() => handleDeleteLog(log.id, log.movie)}
+                                  className="text-[10px] font-black tracking-widest text-rose-500 hover:text-rose-400 uppercase bg-rose-950/30 border border-rose-900/50 px-2.5 py-1 rounded-lg transition-all"
+                                >
+                                  Delete Row
+                                </button>
+                              )}
+                              <a
+                                href={log.imdb}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-[11px] font-bold text-[#252923]/75 hover:text-[#252923] flex items-center gap-0.5"
+                              >
+                                More →
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
+          </div>
         )}
 
         {/* CURATOR PASSKEY LOGIN GATE */}
         {currentPage === 'login' && (
-          <div className="max-w-md mx-auto mt-16 bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-2xl p-6 backdrop-blur-sm shadow-2xl">
-            <h2 className="text-lg font-black text-[#49382D] tracking-tight flex items-center gap-2">
+          <div className="max-w-md mx-auto mt-16 bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-2xl p-6 backdrop-blur-sm shadow-2xl">
+            <h2 className="text-lg font-black text-[#252923] tracking-tight flex items-center gap-2">
               <span>🕵️</span> Admin Login
             </h2>
-            <p className="text-xs text-[#6B1820]/80 mt-1">Enter passkey to unlock admin portal.</p>
+            <p className="text-xs text-[#B64D36]/80 mt-1">Sign in with your Supabase administrator account.</p>
             <form onSubmit={handlePasswordSubmit} className="mt-5 space-y-4">
               <input
+                type="email"
+                placeholder="Administrator email"
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl px-4 py-2.5 text-sm text-[#252923] focus:outline-none focus:border-[#B64D36]"
+                required
+              />
+              <input
                 type="password"
-                placeholder="Enter Passkey"
+                placeholder="Administrator password"
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
-                className="w-full bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-xl px-4 py-2.5 text-sm text-[#49382D] focus:outline-none focus:border-[#6B1820]"
+                className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl px-4 py-2.5 text-sm text-[#252923] focus:outline-none focus:border-[#B64D36]"
               />
               {authError && <p className="text-xs text-rose-500 font-semibold mt-1.5">❌ Incorrect passkey.</p>}
               <button
                 type="submit"
-                className="w-full bg-[#6B1820] hover:bg-[#49382D] text-[#E9DFC9] font-bold py-2.5 rounded-xl text-xs uppercase tracking-widest transition-colors shadow-[0_0_15px_rgba(107, 24, 32,0.3)]"
+                className="w-full bg-[#B64D36] hover:bg-[#252923] text-[#F4F0E7] font-bold py-2.5 rounded-xl text-xs uppercase tracking-widest transition-colors shadow-[0_0_15px_rgba(107, 24, 32,0.3)]"
               >
-                Unlock Admin Panel
+                Sign in
               </button>
             </form>
           </div>
@@ -1377,18 +1833,18 @@ export default function App() {
 
         {currentPage === 'admin' && (
           <div className="space-y-12">
-            <div className="max-w-xl mx-auto bg-[#E9DFC9]/90 border border-[#C9A96B]/60 rounded-2xl p-6 backdrop-blur-sm shadow-2xl">
-              <div className="border-b border-[#C9A96B]/60 pb-3 mb-6 flex justify-between items-center">
+            <div className="max-w-xl mx-auto bg-[#F4F0E7]/90 border border-[#D8D0C2]/60 rounded-2xl p-6 backdrop-blur-sm shadow-2xl">
+              <div className="border-b border-[#D8D0C2]/60 pb-3 mb-6 flex justify-between items-center">
                 <div>
-                  <h2 className="text-xl font-black text-[#49382D] tracking-tight flex items-center gap-2">
-                    <span className="inline-flex items-center"><span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span> Mystery Month Admin Panel
+                  <h2 className="text-xl font-black text-[#252923] tracking-tight flex items-center gap-2">
+                    <span className="inline-flex items-center"><span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span> Final List Admin Panel
                   </h2>
-                  <p className="text-xs text-[#6B1820]/80 mt-0.5">
+                  <p className="text-xs text-[#B64D36]/80 mt-0.5">
                     Paste IMDb Link or Title ➔ Auto-Populates Bonuses (+2 Each) & Streaming
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] bg-[#6B1820]/12 border border-[#C9A96B]/70 text-[#6B1820] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                  <span className="text-[10px] bg-[#B64D36]/12 border border-[#D8D0C2]/70 text-[#B64D36] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                     Curator Mode
                   </span>
                 </div>
@@ -1397,7 +1853,7 @@ export default function App() {
               <form onSubmit={handleLogMovie} className="space-y-5">
                 {/* 1. MEMBER NAME */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#6B1820] mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#B64D36] mb-1.5">
                     Member Name *
                   </label>
                   <input
@@ -1406,15 +1862,15 @@ export default function App() {
                     placeholder="Who watched it? (e.g., Ananya, Rahul)"
                     value={memberName}
                     onChange={(e) => setMemberName(e.target.value)}
-                    className="w-full bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-xl px-4 py-3 text-sm text-[#49382D] focus:outline-none focus:border-[#6B1820]"
+                    className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl px-4 py-3 text-sm text-[#252923] focus:outline-none focus:border-[#B64D36]"
                   />
                 </div>
 
                 {/* 2. IMDB LINK & FETCH BUTTON */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#6B1820] mb-1.5 flex items-center justify-between">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#B64D36] mb-1.5 flex items-center justify-between">
                     <span>IMDb Link or ID *</span>
-                    <span className="text-[10px] text-[#49382D]/80 lowercase font-normal">
+                    <span className="text-[10px] text-[#252923]/80 lowercase font-normal">
                       e.g. https://www.imdb.com/title/tt0076786/
                     </span>
                   </label>
@@ -1430,13 +1886,13 @@ export default function App() {
                           handleScanMetadata();
                         }
                       }}
-                      className="w-full bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-xl px-4 py-3 text-sm text-[#49382D] focus:outline-none focus:border-[#6B1820]"
+                      className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl px-4 py-3 text-sm text-[#252923] focus:outline-none focus:border-[#B64D36]"
                     />
                     <button
                       type="button"
                       onClick={handleScanMetadata}
                       disabled={isScanning}
-                      className="px-4 py-3 bg-[#6B1820] hover:bg-[#49382D] text-[#E9DFC9] text-xs font-black uppercase rounded-xl transition-all shadow-[0_0_15px_rgba(107, 24, 32,0.3)] shrink-0 flex items-center gap-1.5"
+                      className="px-4 py-3 bg-[#B64D36] hover:bg-[#252923] text-[#F4F0E7] text-xs font-black uppercase rounded-xl transition-all shadow-[0_0_15px_rgba(107, 24, 32,0.3)] shrink-0 flex items-center gap-1.5"
                     >
                       {isScanning ? 'Fetching...' : '⚡ Fetch & Points'}
                     </button>
@@ -1445,7 +1901,7 @@ export default function App() {
 
                 {/* 3. MOVIE TITLE */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#6B1820] mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#B64D36] mb-1.5">
                     Movie Title * (Auto-filled on fetch or type manually)
                   </label>
                   <div className="flex gap-2">
@@ -1461,14 +1917,14 @@ export default function App() {
                           handleScanMetadata();
                         }
                       }}
-                      className="w-full bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-xl px-4 py-3 text-sm text-[#49382D] focus:outline-none focus:border-[#6B1820]"
+                      className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl px-4 py-3 text-sm text-[#252923] focus:outline-none focus:border-[#B64D36]"
                     />
                     {!imdbLink.trim() && (
                       <button
                         type="button"
                         onClick={handleScanMetadata}
                         disabled={isScanning}
-                        className="px-4 py-3 bg-[#6B1820] hover:bg-[#49382D] border border-[#6B1820] text-[#E9DFC9] text-xs font-black uppercase rounded-xl transition-colors shrink-0"
+                        className="px-4 py-3 bg-[#B64D36] hover:bg-[#252923] border border-[#B64D36] text-[#F4F0E7] text-xs font-black uppercase rounded-xl transition-colors shrink-0"
                       >
                         {isScanning ? '...' : '🔍 Scan Title'}
                       </button>
@@ -1479,19 +1935,19 @@ export default function App() {
                 {/* 4. STREAMING PLATFORMS (STREAM ON) SELECTOR */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#C9A96B]">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-[#D8D0C2]">
                       Streaming Platforms (Stream On)
                     </label>
-                    <span className="text-[10px] text-[#49382D]/80">
+                    <span className="text-[10px] text-[#252923]/80">
                       Auto-detected on fetch • Tap to add/remove
                     </span>
                   </div>
 
-                  <div className="p-3.5 bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-xl space-y-3">
+                  <div className="p-3.5 bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl space-y-3">
                     {/* Active Selected Badges */}
                     <div className="flex flex-wrap items-center gap-1.5 min-h-[28px]">
                       {scannedWatchProviders.length === 0 ? (
-                        <span className="text-xs text-[#49382D]/70 italic">
+                        <span className="text-xs text-[#252923]/70 italic">
                           No streaming platform attached. Tap any service below or type to add:
                         </span>
                       ) : (
@@ -1505,13 +1961,13 @@ export default function App() {
                           return (
                             <span
                               key={idx}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#6B1820]/20 border border-[#6B1820] text-[#49382D] shadow-sm"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#B64D36]/20 border border-[#B64D36] text-[#252923] shadow-sm"
                             >
                               <span>📺 {pName}</span>
                               <button
                                 type="button"
                                 onClick={() => toggleWatchProvider(pName)}
-                                className="text-[#6B1820] hover:text-[#49382D] font-black ml-1 text-xs"
+                                className="text-[#B64D36] hover:text-[#252923] font-black ml-1 text-xs"
                                 title="Remove"
                               >
                                 ✕
@@ -1523,7 +1979,7 @@ export default function App() {
                     </div>
 
                     {/* Quick-Toggle Buttons for Popular Indian OTTs */}
-                    <div className="pt-2 border-t border-[#C9A96B]/60 flex flex-wrap gap-1.5 items-center">
+                    <div className="pt-2 border-t border-[#D8D0C2]/60 flex flex-wrap gap-1.5 items-center">
                       {[
                         'Netflix',
                         'Prime',
@@ -1549,8 +2005,8 @@ export default function App() {
                             onClick={() => toggleWatchProvider(plat)}
                             className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all ${
                               isSelected
-                                ? 'bg-[#6B1820] text-[#E9DFC9] border-[#6B1820] shadow-[0_0_10px_rgba(107, 24, 32,0.35)]'
-                                : 'bg-[#6B1820]/12 text-[#49382D] border-[#C9A96B]/60 hover:border-[#C9A96B] hover:text-[#49382D]'
+                                ? 'bg-[#B64D36] text-[#F4F0E7] border-[#B64D36] shadow-[0_0_10px_rgba(107, 24, 32,0.35)]'
+                                : 'bg-[#B64D36]/12 text-[#252923] border-[#D8D0C2]/60 hover:border-[#D8D0C2] hover:text-[#252923]'
                             }`}
                           >
                             {isSelected ? `✓ ${plat}` : `+ ${plat}`}
@@ -1572,12 +2028,12 @@ export default function App() {
                             addCustomProvider(customProviderText);
                           }
                         }}
-                        className="w-full bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-lg px-3 py-1.5 text-xs text-[#49382D] focus:outline-none focus:border-[#6B1820]"
+                        className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-lg px-3 py-1.5 text-xs text-[#252923] focus:outline-none focus:border-[#B64D36]"
                       />
                       <button
                         type="button"
                         onClick={() => addCustomProvider(customProviderText)}
-                        className="px-3 py-1.5 bg-[#6B1820] hover:bg-[#49382D] border border-[#6B1820] text-xs font-bold text-[#E9DFC9] rounded-lg shrink-0"
+                        className="px-3 py-1.5 bg-[#B64D36] hover:bg-[#252923] border border-[#B64D36] text-xs font-bold text-[#F4F0E7] rounded-lg shrink-0"
                       >
                         + Add
                       </button>
@@ -1587,30 +2043,30 @@ export default function App() {
 
                 {/* Scanned Movie Feedback Card */}
                 {scannedMovieData && (
-                  <div className="bg-[#6B1820]/12 border border-[#C9A96B]/70 rounded-xl p-3.5 flex flex-col gap-3">
+                  <div className="bg-[#B64D36]/12 border border-[#D8D0C2]/70 rounded-xl p-3.5 flex flex-col gap-3">
                     <div className="flex gap-3.5 items-center">
                       <MoviePoster
                         src={scannedMovieData.poster}
                         title={scannedMovieData.title}
-                        className="w-14 h-20 object-cover rounded-lg border border-[#C9A96B]/60 shrink-0 shadow"
+                        className="w-14 h-20 object-cover rounded-lg border border-[#D8D0C2]/60 shrink-0 shadow"
                       />
                       <div className="min-w-0 text-xs">
-                        <div className="font-black text-[#49382D] truncate text-sm">
+                        <div className="font-black text-[#252923] truncate text-sm">
                           {scannedMovieData.title} ({scannedMovieData.year})
                         </div>
-                        <div className="text-[#6B1820] font-semibold truncate mt-0.5">
+                        <div className="text-[#B64D36] font-semibold truncate mt-0.5">
                           {scannedMovieData.genre} {scannedMovieData.rating && `• ${scannedMovieData.rating}`} •{' '}
                           {scannedMovieData.votes} IMDb votes
                         </div>
-                        <div className="text-[10px] text-[#49382D] mt-1 truncate">
+                        <div className="text-[10px] text-[#252923] mt-1 truncate">
                           Dir: {scannedMovieData.director} • Origin: {scannedMovieData.country || 'N/A'}
                         </div>
                       </div>
                     </div>
 
                     {scannedWatchProviders && scannedWatchProviders.length > 0 && (
-                      <div className="border-t border-[#C9A96B]/60 pt-2 flex flex-col sm:flex-row sm:items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-[#6B1820]/80 uppercase tracking-widest shrink-0">
+                      <div className="border-t border-[#D8D0C2]/60 pt-2 flex flex-col sm:flex-row sm:items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-[#B64D36]/80 uppercase tracking-widest shrink-0">
                           STREAM ON:
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -1625,7 +2081,7 @@ export default function App() {
                             return (
                               <span
                                 key={idx}
-                                className="inline-flex items-center gap-1.5 h-6 bg-[#E9DFC9] border border-[#C9A96B]/60 text-[#49382D] text-[10px] font-bold px-2 rounded-lg shrink-0 select-none"
+                                className="inline-flex items-center gap-1.5 h-6 bg-[#F4F0E7] border border-[#D8D0C2]/60 text-[#252923] text-[10px] font-bold px-2 rounded-lg shrink-0 select-none"
                               >
                                 {providerLogo ? (
                                   <img
@@ -1647,18 +2103,18 @@ export default function App() {
                 )}
 
                 {/* Stackable Mystery Bonuses Checkboxes */}
-                <div className="bg-[#6B1820]/10 border-2 border-[#C9A96B]/70 rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#C9A96B]/60 pb-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-[#49382D] flex items-center gap-1.5">
+                <div className="bg-[#B64D36]/10 border-2 border-[#D8D0C2]/70 rounded-xl p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#D8D0C2]/60 pb-2">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-[#252923] flex items-center gap-1.5">
                       <span>🕵️</span> AUTOMATED MYSTERY BONUSES
                     </span>
-                    <span className="text-[10px] font-bold text-[#6B1820]/90">1 Base + 2 Each (+5 In Theatre)</span>
+                    <span className="text-[10px] font-bold text-[#B64D36]/90">1 Base + 2 Each (+5 In Theatre)</span>
                   </div>
 
                   <div className="space-y-2 pt-1">
                     <label
                       className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer select-none transition-all ${
-                        bonusClassic ? 'bg-[#6B1820]/12 border-[#6B1820]' : 'bg-[#E9DFC9] border-[#C9A96B]/60 hover:border-[#C9A96B]'
+                        bonusClassic ? 'bg-[#B64D36]/12 border-[#B64D36]' : 'bg-[#F4F0E7] border-[#D8D0C2]/60 hover:border-[#D8D0C2]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -1666,18 +2122,18 @@ export default function App() {
                           type="checkbox"
                           checked={bonusClassic}
                           onChange={(e) => setBonusClassic(e.target.checked)}
-                          className="w-4 h-4 accent-[#6B1820] rounded cursor-pointer"
+                          className="w-4 h-4 accent-[#B64D36] rounded cursor-pointer"
                         />
-                        <span className="text-xs font-bold text-[#49382D]">
+                        <span className="text-xs font-bold text-[#252923]">
                           🎞️ Classic Cinema (Pre-1990s)
                         </span>
                       </div>
-                      <span className="text-[11px] font-black text-[#6B1820]">+2 POINTS</span>
+                      <span className="text-[11px] font-black text-[#B64D36]">+2 POINTS</span>
                     </label>
 
                     <label
                       className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer select-none transition-all ${
-                        bonusIndian ? 'bg-[#6B1820]/12 border-[#6B1820]' : 'bg-[#E9DFC9] border-[#C9A96B]/60 hover:border-[#C9A96B]'
+                        bonusIndian ? 'bg-[#B64D36]/12 border-[#B64D36]' : 'bg-[#F4F0E7] border-[#D8D0C2]/60 hover:border-[#D8D0C2]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -1685,18 +2141,18 @@ export default function App() {
                           type="checkbox"
                           checked={bonusIndian}
                           onChange={(e) => setBonusIndian(e.target.checked)}
-                          className="w-4 h-4 accent-[#6B1820] rounded cursor-pointer"
+                          className="w-4 h-4 accent-[#B64D36] rounded cursor-pointer"
                         />
-                        <span className="text-xs font-bold text-[#49382D]">
+                        <span className="text-xs font-bold text-[#252923]">
                           🇮🇳 Indian Cinema (Any Indian Language)
                         </span>
                       </div>
-                      <span className="text-[11px] font-black text-[#6B1820]">+2 POINTS</span>
+                      <span className="text-[11px] font-black text-[#B64D36]">+2 POINTS</span>
                     </label>
 
                     <label
                       className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer select-none transition-all ${
-                        bonusForeign ? 'bg-[#6B1820]/12 border-[#6B1820]' : 'bg-[#E9DFC9] border-[#C9A96B]/60 hover:border-[#C9A96B]'
+                        bonusForeign ? 'bg-[#B64D36]/12 border-[#B64D36]' : 'bg-[#F4F0E7] border-[#D8D0C2]/60 hover:border-[#D8D0C2]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -1704,18 +2160,18 @@ export default function App() {
                           type="checkbox"
                           checked={bonusForeign}
                           onChange={(e) => setBonusForeign(e.target.checked)}
-                          className="w-4 h-4 accent-[#6B1820] rounded cursor-pointer"
+                          className="w-4 h-4 accent-[#B64D36] rounded cursor-pointer"
                         />
-                        <span className="text-xs font-bold text-[#49382D]">
+                        <span className="text-xs font-bold text-[#252923]">
                           🌍 Foreign Cinema (Non-English & Non-Indian)
                         </span>
                       </div>
-                      <span className="text-[11px] font-black text-[#6B1820]">+2 POINTS</span>
+                      <span className="text-[11px] font-black text-[#B64D36]">+2 POINTS</span>
                     </label>
 
                     <label
                       className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer select-none transition-all ${
-                        bonusUnderrated ? 'bg-[#6B1820]/12 border-[#6B1820]' : 'bg-[#E9DFC9] border-[#C9A96B]/60 hover:border-[#C9A96B]'
+                        bonusUnderrated ? 'bg-[#B64D36]/12 border-[#B64D36]' : 'bg-[#F4F0E7] border-[#D8D0C2]/60 hover:border-[#D8D0C2]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -1723,18 +2179,18 @@ export default function App() {
                           type="checkbox"
                           checked={bonusUnderrated}
                           onChange={(e) => setBonusUnderrated(e.target.checked)}
-                          className="w-4 h-4 accent-[#6B1820] rounded cursor-pointer"
+                          className="w-4 h-4 accent-[#B64D36] rounded cursor-pointer"
                         />
-                        <span className="text-xs font-bold text-[#49382D]">
+                        <span className="text-xs font-bold text-[#252923]">
                           💎 Underrated (&lt; 30,000 IMDb Votes)
                         </span>
                       </div>
-                      <span className="text-[11px] font-black text-[#6B1820]">+2 POINTS</span>
+                      <span className="text-[11px] font-black text-[#B64D36]">+2 POINTS</span>
                     </label>
 
                     <label
                       className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer select-none transition-all ${
-                        bonusTheatre ? 'bg-[#6B1820]/12 border-[#6B1820]' : 'bg-[#E9DFC9] border-[#C9A96B]/60 hover:border-[#C9A96B]'
+                        bonusTheatre ? 'bg-[#B64D36]/12 border-[#B64D36]' : 'bg-[#F4F0E7] border-[#D8D0C2]/60 hover:border-[#D8D0C2]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -1742,27 +2198,27 @@ export default function App() {
                           type="checkbox"
                           checked={bonusTheatre}
                           onChange={(e) => setBonusTheatre(e.target.checked)}
-                          className="w-4 h-4 accent-[#6B1820] rounded cursor-pointer"
+                          className="w-4 h-4 accent-[#B64D36] rounded cursor-pointer"
                         />
-                        <span className="text-xs font-bold text-[#49382D]">
+                        <span className="text-xs font-bold text-[#252923]">
                           🎟️ Watched in Theatre (Big Screen Experience)
                         </span>
                       </div>
-                      <span className="text-[11px] font-black text-[#6B1820]">+5 POINTS</span>
+                      <span className="text-[11px] font-black text-[#B64D36]">+5 POINTS</span>
                     </label>
                   </div>
 
                   {/* Live Points Tally Summary */}
-                  <div className="mt-3 p-3 rounded-xl bg-[#6B1820]/15 border border-[#6B1820] flex items-center justify-between shadow-[0_0_15px_rgba(107, 24, 32,0.2)]">
+                  <div className="mt-3 p-3 rounded-xl bg-[#B64D36]/15 border border-[#B64D36] flex items-center justify-between shadow-[0_0_15px_rgba(107, 24, 32,0.2)]">
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-[#6B1820] block">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#B64D36] block">
                         Total Awarded for this Entry:
                       </span>
-                      <span className="text-[11px] text-[#49382D] font-semibold">
+                      <span className="text-[11px] text-[#252923] font-semibold">
                         1 Base + {calculatedPoints - 1} Bonus Points
                       </span>
                     </div>
-                    <span className="text-xl font-black text-[#6B1820] drop-shadow-[0_0_8px_#6B1820]">
+                    <span className="text-xl font-black text-[#B64D36] drop-shadow-[0_0_8px_#B64D36]">
                       {calculatedPoints} POINTS
                     </span>
                   </div>
@@ -1770,7 +2226,7 @@ export default function App() {
 
                 {/* 5. MEMBER REVIEW / THOUGHTS */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#6B1820] mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#B64D36] mb-1.5">
                     Review / Thoughts (Optional)
                   </label>
                   <textarea
@@ -1778,13 +2234,13 @@ export default function App() {
                     placeholder="Short review or member thoughts..."
                     value={memberReview}
                     onChange={(e) => setMemberReview(e.target.value)}
-                    className="w-full bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-xl px-4 py-3 text-sm text-[#49382D] focus:outline-none focus:border-[#6B1820]"
+                    className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl px-4 py-3 text-sm text-[#252923] focus:outline-none focus:border-[#B64D36]"
                   />
                 </div>
 
                 {/* 6. CUSTOM POSTER IMAGE URL */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#49382D]/80 mb-1.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-[#252923]/80 mb-1.5">
                     Custom Poster Image URL (Optional override)
                   </label>
                   <input
@@ -1792,7 +2248,7 @@ export default function App() {
                     placeholder="Paste direct .jpg/.png image URL here if auto-fetch is blank..."
                     value={customPosterUrl}
                     onChange={(e) => setCustomPosterUrl(e.target.value)}
-                    className="w-full bg-[#E9DFC9] border border-[#C9A96B]/60 rounded-xl px-4 py-3 text-sm text-[#49382D] focus:outline-none focus:border-[#6B1820]"
+                    className="w-full bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl px-4 py-3 text-sm text-[#252923] focus:outline-none focus:border-[#B64D36]"
                   />
                 </div>
 
@@ -1800,7 +2256,7 @@ export default function App() {
                 <button
                   type="submit"
                   disabled={isPublishing}
-                  className="w-full bg-[#6B1820] hover:bg-[#49382D] disabled:opacity-50 text-[#E9DFC9] font-black py-3.5 rounded-xl text-xs uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(107, 24, 32,0.4)] flex items-center justify-center gap-2"
+                  className="w-full bg-[#B64D36] hover:bg-[#252923] disabled:opacity-50 text-[#F4F0E7] font-black py-3.5 rounded-xl text-xs uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(107, 24, 32,0.4)] flex items-center justify-center gap-2"
                 >
                   {isPublishing ? (
                     <span>⏳ Publishing Movie Entry...</span>
@@ -1814,22 +2270,22 @@ export default function App() {
         )}
       </main>
 
-      {/* MEMBER HORROR DIARY MODAL */}
+      {/* MEMBER FILM PROFILE */}
       {selectedUser && (
-        <div className="fixed inset-0 z-50 bg-[#14251F]/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#14251F] border-2 border-[#6B1820] rounded-2xl max-w-2xl w-full p-6 shadow-[0_0_35px_rgba(107, 24, 32,0.35)] relative max-h-[90vh] overflow-y-auto flex flex-col space-y-6">
-            <div className="flex flex-col gap-4 border-b border-[#C9A96B]/60 pb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="fixed inset-0 z-50 bg-[#252923]/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#252923] border-2 border-[#B64D36] rounded-2xl max-w-2xl w-full p-6 shadow-[0_0_35px_rgba(107, 24, 32,0.35)] relative max-h-[90vh] overflow-y-auto flex flex-col space-y-6">
+            <div className="flex flex-col gap-4 border-b border-[#D8D0C2]/60 pb-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex min-w-0 items-center gap-3.5">
                 <img
                   crossOrigin="anonymous"
                   src={getMemberAvatar(selectedUser)}
                   alt={selectedUser}
-                  className="w-12 h-12 rounded-full bg-[#E9DFC9] border-2 border-[#6B1820] p-0.5 object-cover"
+                  className="w-12 h-12 rounded-full bg-[#F4F0E7] border-2 border-[#B64D36] p-0.5 object-cover"
                 />
                 <div>
                   <h3 className="text-xl font-black text-white">{selectedUser}</h3>
-                  <p className="text-xs text-[#C9A96B] font-bold">
-                    {memberStats[selectedUser]?.points || 0} Total Points • {selectedMemberLogs.length} Mystery Film
+                  <p className="text-xs text-[#D8D0C2] font-bold">
+                    {memberStats[selectedUser]?.points || 0} Total Points • {selectedMemberLogs.length} Film
                     {selectedMemberLogs.length !== 1 ? 's' : ''} Logged
                   </p>
                 </div>
@@ -1839,14 +2295,14 @@ export default function App() {
                 <button
                   onClick={handleDownloadMemberImage}
                   disabled={isMemberExporting || selectedMemberLogs.length === 0}
-                  className="text-xs font-black tracking-wider uppercase bg-[#6B1820] hover:bg-[#49382D] text-[#E9DFC9] px-3.5 py-2 rounded-xl transition-all shadow-md disabled:opacity-50 flex items-center gap-1.5"
+                  className="text-xs font-black tracking-wider uppercase bg-[#B64D36] hover:bg-[#252923] text-[#F4F0E7] px-3.5 py-2 rounded-xl transition-all shadow-md disabled:opacity-50 flex items-center gap-1.5"
                 >
                   <span>📸</span>
                   <span>{isMemberExporting ? 'Generating...' : 'Export Story Badge'}</span>
                 </button>
                 <button
                   onClick={() => setSelectedUser(null)}
-                  className="text-[#49382D]/80 hover:text-white text-lg font-bold w-8 h-8 flex items-center justify-center rounded-lg bg-[#6B1820]/12 border border-[#C9A96B]/60"
+                  className="text-[#252923]/80 hover:text-white text-lg font-bold w-8 h-8 flex items-center justify-center rounded-lg bg-[#B64D36]/12 border border-[#D8D0C2]/60"
                 >
                   ✕
                 </button>
@@ -1859,13 +2315,13 @@ export default function App() {
               return (
                 <div className="flex items-center gap-2 flex-wrap">
                   {isChamp && (
-                    <span className="text-xs font-black px-3 py-1 rounded-full bg-[#C9A96B]/20 text-[#E9DFC9] border border-[#C9A96B] flex items-center gap-1">
+                    <span className="text-xs font-black px-3 py-1 rounded-full bg-[#D8D0C2]/20 text-[#F4F0E7] border border-[#D8D0C2] flex items-center gap-1">
                       👑 CHAMPION
                     </span>
                   )}
                   <span
                     className="text-xs font-black px-3 py-1 rounded-full flex items-center gap-1.5"
-                    style={{ backgroundColor: tier.bg, borderColor: tier.border, color: '#E9DFC9', borderWidth: 1 }}
+                    style={{ backgroundColor: tier.bg, borderColor: tier.border, color: '#F4F0E7', borderWidth: 1 }}
                   >
                     <span>{tier.icon}</span>
                     <span>{tier.label}</span>
@@ -1875,14 +2331,14 @@ export default function App() {
             })()}
 
             <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-[#C9A96B]">
-                MYSTERY ENTRIES ({selectedMemberLogs.length})
+              <h4 className="text-xs font-bold uppercase tracking-widest text-[#D8D0C2]">
+                DECEMBER ENTRIES ({selectedMemberLogs.length})
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                 {selectedMemberLogs.map((log, idx) => (
                   <div
                     key={`${log.movie}-${idx}`}
-                    className="bg-[#E9DFC9] border border-[#C9A96B]/70 rounded-xl p-2.5 flex flex-col justify-between"
+                    className="bg-[#F4F0E7] border border-[#D8D0C2]/70 rounded-xl p-2.5 flex flex-col justify-between"
                   >
                     <MoviePoster
                       src={log.poster}
@@ -1890,10 +2346,10 @@ export default function App() {
                       className="w-full h-36 object-cover rounded-lg mb-2"
                     />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#49382D] truncate">{log.movie}</div>
-                      <div className="text-[10px] text-[#6B1820] font-semibold flex items-center justify-between mt-1">
+                      <div className="text-xs font-bold text-[#252923] truncate">{log.movie}</div>
+                      <div className="text-[10px] text-[#B64D36] font-semibold flex items-center justify-between mt-1">
                         <span>{log.rating || '★ —'}</span>
-                        <span className="text-[#49382D]/80">+{log.points || 1} pts</span>
+                        <span className="text-[#252923]/80">+{log.points || 1} pts</span>
                       </div>
                     </div>
                   </div>
@@ -1922,11 +2378,11 @@ export default function App() {
                   height: '1920px',
                   position: 'relative',
                   overflow: 'hidden',
-                  backgroundColor: '#e9dfc9',
+                  backgroundColor: '#F4F0E7',
                   backgroundImage: "url('/images/my-newspaper-background.jpg?v=2')",
                   backgroundSize: '100% 100%',
                   backgroundPosition: 'center',
-                  color: '#14251F',
+                  color: '#252923',
                   padding: '60px',
                   fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
                   boxSizing: 'border-box',
@@ -1937,14 +2393,14 @@ export default function App() {
               >
                 <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                   <div style={{ width: '100%', textAlign: 'center' }}>
-                    <div style={{ fontFamily: "'Syncopate', sans-serif", fontWeight: 800, fontSize: '46px', letterSpacing: '3px', lineHeight: 1.15, color: '#14251F' }}>
-                      CUBBON <span style={{ color: '#6B1820' }}>MOVIE</span> CLUB
+                    <div style={{ fontFamily: "'Syncopate', sans-serif", fontWeight: 800, fontSize: '46px', letterSpacing: '3px', lineHeight: 1.15, color: '#252923' }}>
+                      CUBBON <span style={{ color: '#B64D36' }}>MOVIE</span> CLUB
                     </div>
-                    <div style={{ marginTop: '10px', fontFamily: "'Syncopate', sans-serif", fontSize: '24px', fontWeight: 700, letterSpacing: '2.5px', color: '#6B1820' }}>
-                      MYSTERY MONTH <span style={{ color: '#49382D' }}>NOVEMBER</span>
+                    <div style={{ marginTop: '10px', fontFamily: "'Syncopate', sans-serif", fontSize: '24px', fontWeight: 700, letterSpacing: '2.5px', color: '#B64D36' }}>
+                      THE FINAL LIST <span style={{ color: '#252923' }}>DECEMBER</span>
                     </div>
                   </div>
-                  <div aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, width: '236px', visibility: 'hidden', textAlign: 'right', paddingTop: '6px', fontFamily: 'Georgia, serif', color: '#49382D', fontSize: '15px', letterSpacing: '2px', lineHeight: 1.8 }}>
+                  <div aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, width: '236px', visibility: 'hidden', textAlign: 'right', paddingTop: '6px', fontFamily: 'Georgia, serif', color: '#252923', fontSize: '15px', letterSpacing: '2px', lineHeight: 1.8 }}>
                     THE CLUB RECORD<br />
                     MEMBER FILM ARCHIVE<br />
                     EDITION {String(pageIndex + 1).padStart(2, '0')} / {String(pageCount).padStart(2, '0')}
@@ -1968,20 +2424,20 @@ export default function App() {
                     crossOrigin="anonymous"
                     src={getMemberAvatar(selectedUser)}
                     alt={selectedUser}
-                    style={{ width: '132px', height: '132px', flexShrink: 0, borderRadius: '50%', backgroundColor: '#e9dfc9', border: '3px solid #c9a96b', padding: '3px', objectFit: 'cover' }}
+                    style={{ width: '132px', height: '132px', flexShrink: 0, borderRadius: '50%', backgroundColor: '#F4F0E7', border: '3px solid #D8D0C2', padding: '3px', objectFit: 'cover' }}
                   />
                   <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '16px' }}>
                     <div style={{
                       fontSize: `${Math.max(22, Math.min(48, 1440 / Math.max(selectedUser.length, 1)))}px`,
                       fontWeight: 900,
-                      color: '#14251F',
+                      color: '#252923',
                       lineHeight: 1.1,
                       letterSpacing: '-0.5px',
                       whiteSpace: 'nowrap',
                     }}>
                       {selectedUser}
                     </div>
-                    <div style={{ fontSize: '23px', fontWeight: 900, color: '#6B1820', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: '23px', fontWeight: 900, color: '#B64D36', whiteSpace: 'nowrap' }}>
                       {memberStats[selectedUser]?.points || 0} {(memberStats[selectedUser]?.points || 0) === 1 ? 'POINT' : 'POINTS'}&nbsp; · &nbsp;{selectedMemberLogs.length} {selectedMemberLogs.length === 1 ? 'FILM' : 'FILMS'} LOGGED
                     </div>
                   </div>
@@ -1990,7 +2446,7 @@ export default function App() {
                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: '16px', marginBottom: '0px', minHeight: '58px' }}>
                   <div style={{ display: 'flex', flex: '0 0 100%', width: '100%', justifyContent: 'center', alignItems: 'center', gap: '12px', minHeight: '58px' }}>
                     {isChamp && (
-                      <div style={{ padding: '12px 20px', border: '1.5px solid #c9a96b', background: 'rgba(201,169,107,.18)', color: '#6B1820', fontSize: '19px', fontWeight: 900, letterSpacing: '1px', whiteSpace: 'nowrap' }}>
+                      <div style={{ padding: '12px 20px', border: '1.5px solid #D8D0C2', background: 'rgba(201,169,107,.18)', color: '#B64D36', fontSize: '19px', fontWeight: 900, letterSpacing: '1px', whiteSpace: 'nowrap' }}>
                         👑 CHAMPION
                       </div>
                     )}
@@ -2034,7 +2490,7 @@ export default function App() {
                       <div style={{
                         fontSize: '18px',
                         fontWeight: 800,
-                        color: '#14251F',
+                        color: '#252923',
                         lineHeight: '1.2',
                         display: 'flex',
                         alignItems: 'center',
@@ -2045,7 +2501,7 @@ export default function App() {
                       }}>
                         {log.movie}
                       </div>
-                      <div style={{ fontSize: '20px', color: '#6B1820', fontWeight: 900, display: 'flex', justifyContent: 'center' }}>
+                      <div style={{ fontSize: '20px', color: '#B64D36', fontWeight: 900, display: 'flex', justifyContent: 'center' }}>
                         <span>★ {log.rating || '—'}</span>
                       </div>
                     </div>
@@ -2070,7 +2526,7 @@ export default function App() {
                   letterSpacing: '2px',
                 }}>
                   <span>&nbsp;</span>
-                  <span style={{ color: '#6B1820', fontSize: '18px', letterSpacing: '2px' }}>{pageCount > 1 ? `${String(pageIndex + 1).padStart(2, '0')} / ${String(pageCount).padStart(2, '0')}` : ''}</span>
+                  <span style={{ color: '#B64D36', fontSize: '18px', letterSpacing: '2px' }}>{pageCount > 1 ? `${String(pageIndex + 1).padStart(2, '0')} / ${String(pageCount).padStart(2, '0')}` : ''}</span>
                 </div>
               </div>
             </div>
@@ -2079,7 +2535,7 @@ export default function App() {
       })()}
 
       
-      {/* MYSTERY MONTH VINTAGE NEWSPAPER LEADERBOARD EXPORTS */}
+      {/* THE FINAL LIST VINTAGE NEWSPAPER LEADERBOARD EXPORTS */}
       {(() => {
         const renderLeaderboardExport = (ref, members, mode, part) => (
           <div style={{ position: 'fixed', left: '-12000px', top: 0, width: '1080px', height: '1920px', pointerEvents: 'none' }}>
@@ -2094,7 +2550,7 @@ export default function App() {
                 padding: '58px 86px 54px',
                 color: '#25221d',
                 fontFamily: "'Inter', system-ui, sans-serif",
-                backgroundColor: '#e9dfc9',
+                backgroundColor: '#F4F0E7',
                 backgroundImage: "url('/images/my-newspaper-background.jpg?v=2')",
                 backgroundSize: '100% 100%',
                 backgroundPosition: 'center',
@@ -2105,22 +2561,22 @@ export default function App() {
               
               <div style={{ position: 'relative', zIndex: 1, minHeight: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '18px', marginBottom: '40px' }}>
-                  <div style={{ fontFamily: "'Syncopate', sans-serif", fontSize: '34px', lineHeight: '1.12', fontWeight: 800, letterSpacing: '2px', textTransform: 'uppercase', color: '#14251F' }}>
-                    CUBBON<br/><span style={{ color: '#6B1820' }}>MOVIE</span><br/>CLUB
+                  <div style={{ fontFamily: "'Syncopate', sans-serif", fontSize: '34px', lineHeight: '1.12', fontWeight: 800, letterSpacing: '2px', textTransform: 'uppercase', color: '#252923' }}>
+                    CUBBON<br/><span style={{ color: '#B64D36' }}>MOVIE</span><br/>CLUB
                   </div>
                   <div style={{ width: '2px', height: '82px', background: '#8b795c' }} />
                   <div style={{ width: '76px', height: '76px', borderRadius: '17px', background: '#e5d9bd', border: '1px solid #c4ad7c', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '43px' }}>🕵️</div>
                   
                 </div>
 
-                <div style={{ fontFamily: "'Syncopate', sans-serif", fontWeight: 800, fontSize: '59px', lineHeight: 1.18, letterSpacing: '5px', textTransform: 'uppercase', color: '#6B1820', marginLeft: '8px' }}>
-                  MYSTERY MONTH
+                <div style={{ fontFamily: "'Syncopate', sans-serif", fontWeight: 800, fontSize: '59px', lineHeight: 1.18, letterSpacing: '5px', textTransform: 'uppercase', color: '#B64D36', marginLeft: '8px' }}>
+                  THE FINAL LIST
                 </div>
-                <div style={{ fontFamily: "'Syncopate', sans-serif", fontWeight: 800, fontSize: '65px', lineHeight: 1.16, letterSpacing: '5px', textTransform: 'uppercase', color: '#14251F', marginLeft: '8px', marginBottom: '28px' }}>
+                <div style={{ fontFamily: "'Syncopate', sans-serif", fontWeight: 800, fontSize: '65px', lineHeight: 1.16, letterSpacing: '5px', textTransform: 'uppercase', color: '#252923', marginLeft: '8px', marginBottom: '28px' }}>
                   LEADERBOARD
                 </div>
 
-                <div style={{ borderTop: '2px solid #49382D', borderBottom: '1px solid #9f9076', padding: '15px 14px', display: 'grid', gridTemplateColumns: '72px minmax(0,1fr) 160px 135px', alignItems: 'center', fontSize: '19px', fontWeight: 800, letterSpacing: '3px', color: '#14251F', textTransform: 'uppercase' }}>
+                <div style={{ borderTop: '2px solid #252923', borderBottom: '1px solid #9f9076', padding: '15px 14px', display: 'grid', gridTemplateColumns: '72px minmax(0,1fr) 160px 135px', alignItems: 'center', fontSize: '19px', fontWeight: 800, letterSpacing: '3px', color: '#252923', textTransform: 'uppercase' }}>
                   <span>#</span><span>Member</span><span style={{ textAlign: 'center' }}>Points</span><span style={{ textAlign: 'center' }}>Films</span>
                 </div>
 
@@ -2141,14 +2597,14 @@ export default function App() {
                         borderRadius: '2px',
                         boxShadow: '0 2px 4px rgba(71,52,29,.08)',
                       }}>
-                        <div style={{ width: '52px', height: '52px', justifySelf: 'center', borderRadius: '8px', border: '1px solid #c9b98f', background: rank === 1 ? '#c9a96b' : 'rgba(233,223,201,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B1820', fontSize: '23px', fontWeight: 800 }}>
+                        <div style={{ width: '52px', height: '52px', justifySelf: 'center', borderRadius: '8px', border: '1px solid #c9b98f', background: rank === 1 ? '#D8D0C2' : 'rgba(233,223,201,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#B64D36', fontSize: '23px', fontWeight: 800 }}>
                           {rank}
                         </div>
                         <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: '20px', paddingRight: '10px' }}>
-                          <img data-export-avatar="true" crossOrigin="anonymous" src={getMemberAvatarForExport(member.name)} alt={member.name} style={{ width: '108px', height: '108px', flex: '0 0 108px', borderRadius: '50%', border: '2px solid #c9b98f', padding: '2px', background: '#e9dfc9', objectFit: 'cover' }} />
+                          <img data-export-avatar="true" crossOrigin="anonymous" src={getMemberAvatarForExport(member.name)} alt={member.name} style={{ width: '108px', height: '108px', flex: '0 0 108px', borderRadius: '50%', border: '2px solid #c9b98f', padding: '2px', background: '#F4F0E7', objectFit: 'cover' }} />
                           <div title={member.name} style={{ minWidth: 0, width: '100%', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', fontSize: '38px', lineHeight: 1.12, fontWeight: 800, color: '#302a22', border: '1px solid transparent', padding: '14px 16px', background: 'rgba(233,223,201,.32)', letterSpacing: '1px' }}>{member.name}</div>
                         </div>
-                        <div style={{ borderLeft: '1px solid rgba(177,145,96,.65)', minHeight: '126px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '31px', fontWeight: 800, color: '#6B1820', fontVariantNumeric: 'tabular-nums' }}>{member.points}</div>
+                        <div style={{ borderLeft: '1px solid rgba(177,145,96,.65)', minHeight: '126px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '31px', fontWeight: 800, color: '#B64D36', fontVariantNumeric: 'tabular-nums' }}>{member.points}</div>
                         <div style={{ borderLeft: '1px solid rgba(177,145,96,.65)', minHeight: '76px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '27px', fontWeight: 800, color: '#302a22', fontVariantNumeric: 'tabular-nums' }}>{member.count}</div>
                       </div>
                     );
