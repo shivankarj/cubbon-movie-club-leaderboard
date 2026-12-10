@@ -78,14 +78,10 @@ Deno.serve(async (req) => {
 
   const memberId = String(body.member_id || '');
   const username = String(body.username || '').trim().toLowerCase();
-  const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
 
   if (!memberId || !/^[a-z0-9._-]{3,30}$/.test(username)) {
     return json({ error: 'Choose a username with 3–30 letters, numbers, dots, underscores or hyphens.' }, 400);
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return json({ error: 'Enter a valid email address.' }, 400);
   }
   if (password.length < 8 || password.length > 72) {
     return json({ error: 'Temporary password must be between 8 and 72 characters.' }, 400);
@@ -108,8 +104,11 @@ Deno.serve(async (req) => {
   if (usernameError) return json({ error: usernameError.message }, 400);
   if (usernameMatch && usernameMatch.id !== memberId) return json({ error: 'That username is already in use.' }, 409);
 
+  // Supabase Auth requires an email identifier. Generate a deterministic internal
+  // address so members can use username + password without owning an email account.
+  const internalEmail = `${username}@members.cubbon-movie-club.invalid`;
   const { data: created, error: createError } = await adminClient.auth.admin.createUser({
-    email,
+    email: internalEmail,
     password,
     email_confirm: true,
     user_metadata: { club_member_id: memberId, username },
