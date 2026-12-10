@@ -1238,8 +1238,8 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen font-sans antialiased ${currentPage === 'public' ? 'bg-white text-[#171717]' : 'text-[#49382D]'}`}
-      style={currentPage === 'public' ? { backgroundColor: '#ffffff' } : {
+      className={`min-h-screen font-sans antialiased ${currentPage === 'public' ? 'text-[#252923]' : 'text-[#252923]'}`}
+      style={currentPage === 'public' ? { backgroundColor: '#F4F0E7' } : {
         backgroundColor: '#E9DFC9',
         backgroundImage: `
           linear-gradient(rgba(73, 56, 45, 0.045) 1px, transparent 1px),
@@ -1294,20 +1294,20 @@ export default function App() {
         </div>
       )}
 
-      {/* SPOOKY HEADER & NAVBAR */}
+      {/* FINAL LIST HEADER & NAVBAR */}
       <header className="max-w-4xl mx-auto px-4 pt-5 sm:pt-8 flex items-center justify-between gap-3 border-b-2 border-black pb-4 sm:pb-6">
         <div className="flex items-center gap-4">
           <div
             className="flex flex-col text-sm font-bold tracking-widest leading-tight uppercase select-none"
             style={{ fontFamily: "'Syncopate', sans-serif" }}
           >
-            <span className="text-[#14251F]">CUBBON</span>
-            <span className="text-[#6B1820]">MOVIE</span>
-            <span className="text-[#14251F]">CLUB</span>
+            <span className="text-[#252923]">CUBBON</span>
+            <span className="text-[#B64D36]">MOVIE</span>
+            <span className="text-[#252923]">CLUB</span>
           </div>
 
           <div className="w-12 h-12 rounded-full bg-[#F4F0E7] border border-[#D8D0C2] flex items-center justify-center p-2">
-            <span className="text-3xl leading-none" role="img" aria-label="Film camera">🎬</span>
+            <span className="text-3xl leading-none" role="img" aria-label="Film camera">🎞️</span>
           </div>
         </div>
 
@@ -1316,7 +1316,7 @@ export default function App() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => document.getElementById('final-list-admin-login')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-                className="text-[10px] font-bold tracking-widest uppercase text-[#6B1820] hover:text-[#6B1820] border border-[#C9A96B]/60 bg-[#6B1820]/10 px-3.5 py-2 rounded-xl transition-all shadow-sm"
+                className="text-[10px] font-bold tracking-widest uppercase text-[#B64D36] hover:text-[#B64D36] border border-[#D8D0C2]/60 bg-[#B64D36]/10 px-3.5 py-2 rounded-xl transition-all shadow-sm"
               >
                 <span className="inline-flex items-center gap-1.5">ADMIN <span className="text-base leading-none" role="img" aria-label="Administrator">✳</span></span>
               </button>
@@ -1326,7 +1326,7 @@ export default function App() {
               {isAuthenticated && (
                 <button
                   onClick={handleAdminLogout}
-                  className="text-[10px] font-bold tracking-widest uppercase text-[#49382D]/80 hover:text-rose-400 border border-[#C9A96B]/70 bg-[#6B1820]/10 px-2.5 py-1.5 rounded-xl transition-all"
+                  className="text-[10px] font-bold tracking-widest uppercase text-[#252923]/80 hover:text-rose-400 border border-[#D8D0C2]/70 bg-[#B64D36]/10 px-2.5 py-1.5 rounded-xl transition-all"
                   title="Lock Admin Portal"
                 >
                   🔒 LOGOUT
@@ -1334,7 +1334,7 @@ export default function App() {
               )}
               <button
                 onClick={() => setCurrentPage('public')}
-                className="text-xs font-bold tracking-wider uppercase text-[#49382D] hover:text-[#6B1820]"
+                className="text-xs font-bold tracking-wider uppercase text-[#252923] hover:text-[#B64D36]"
               >
                 ← Back
               </button>
