@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import FinalListHome from './FinalListHome';
+import FinalListPortal from './FinalListPortal';
 
 // Browser polyfill so browser runtimes never throw on process.env
 if (typeof globalThis !== 'undefined' && !globalThis.process) {
@@ -1346,34 +1346,12 @@ export default function App() {
         <div className="flex w-auto shrink-0 items-center justify-end gap-2 sm:gap-3 ml-auto">
           {currentPage === 'public' ? (
             <div className="flex items-center gap-2">
-              {isAuthenticated ? (
-                <>
-                  <button
-                    onClick={() => setCurrentPage('admin')}
-                    className="text-[10px] font-bold tracking-widest uppercase text-[#14251F] hover:text-[#6B1820] border border-[#6B1820] bg-[#6B1820]/20 px-3 py-1.5 rounded-xl transition-all shadow-sm"
-                  >
-                    <span className="inline-flex items-center gap-1.5">PANEL <span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span>
-                  </button>
-                  <button
-                    onClick={handleAdminLogout}
-                    className="text-[10px] font-bold tracking-widest uppercase text-[#49382D] hover:text-[#6B1820] border border-[#C9A96B]/70 bg-[#6B1820]/10 px-2.5 py-1.5 rounded-xl transition-all"
-                    title="Lock Admin Portal"
-                  >
-                    🔒 LOGOUT
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={() => {
-                    setPasswordInput('');
-                    setAuthError(false);
-                    setCurrentPage('login');
-                  }}
-                  className="text-[10px] font-bold tracking-widest uppercase text-[#6B1820] hover:text-[#6B1820] border border-[#C9A96B]/60 bg-[#6B1820]/10 px-3.5 py-2 rounded-xl transition-all shadow-sm"
-                >
-                  <span className="inline-flex items-center gap-1.5">ADMIN <span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span>
-                </button>
-              )}
+              <button
+                onClick={() => document.getElementById('final-list-admin-login')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                className="text-[10px] font-bold tracking-widest uppercase text-[#6B1820] hover:text-[#6B1820] border border-[#C9A96B]/60 bg-[#6B1820]/10 px-3.5 py-2 rounded-xl transition-all shadow-sm"
+              >
+                <span className="inline-flex items-center gap-1.5">ADMIN <span className="text-base leading-none" role="img" aria-label="Administrator">✳</span></span>
+              </button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
@@ -1400,7 +1378,7 @@ export default function App() {
       {/* MAIN CONTAINER */}
       <main className="max-w-4xl mx-auto p-4 md:p-8">
         {currentPage === 'public' && (
-          <FinalListHome logs={logs} onSelectUser={setSelectedUser} />
+          <FinalListPortal logs={logs} onSelectUser={setSelectedUser} />
         )}
 
         {/* CURATOR PASSKEY LOGIN GATE */}
