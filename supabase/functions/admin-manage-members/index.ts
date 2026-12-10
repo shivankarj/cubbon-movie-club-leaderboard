@@ -1,0 +1,124 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !serviceRoleKey) {
+    return json({ error: 'The function is missing its server-side Supabase configuration.' }, 500);
+  }
+
+  const authHeader = req.headers.get('Authorization') || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '');
+  if (!token) return json({ error: 'Sign in as an administrator first.' }, 401);
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data: userData, error: userError } = await adminClient.auth.getUser(token);
+  if (userError || !userData.user) return json({ error: 'Your session is invalid or has expired.' }, 401);
+
+  const { data: adminRow, error: adminError } = await adminClient
+    .from('club_admins')
+    .select('user_id')
+    .eq('user_id', userData.user.id)
+    .maybeSingle();
+
+  if (adminError || !adminRow) return json({ error: 'Administrator access is required.' }, 403);
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: 'Request body must be valid JSON.' }, 400);
+  }
+
+  if (body.action === 'list') {
+    const { data: members, error } = await adminClient
+      .from('club_members')
+      .select('id, display_name, username, is_active, auth_user_id')
+      .order('display_name', { ascending: true });
+    if (error) return json({ error: error.message }, 400);
+    return json({
+      members: (members || []).map((member) => ({
+        id: member.id,
+        display_name: member.display_name,
+        username: member.username,
+        is_active: member.is_active,
+        has_account: Boolean(member.auth_user_id),
+      })),
+    });
+  }
+
+  if (body.action !== 'create') return json({ error: 'Unknown action.' }, 400);
+
+  const memberId = String(body.member_id || '');
+  const username = String(body.username || '').trim().toLowerCase();
+  const email = String(body.email || '').trim().toLowerCase();
+  const password = String(body.password || '');
+
+  if (!memberId || !/^[a-z0-9._-]{3,30}$/.test(username)) {
+    return json({ error: 'Choose a username with 3–30 letters, numbers, dots, underscores or hyphens.' }, 400);
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ error: 'Enter a valid email address.' }, 400);
+  }
+  if (password.length < 8 || password.length > 72) {
+    return json({ error: 'Temporary password must be between 8 and 72 characters.' }, 400);
+  }
+
+  const { data: member, error: memberError } = await adminClient
+    .from('club_members')
+    .select('id, display_name, auth_user_id')
+    .eq('id', memberId)
+    .maybeSingle();
+
+  if (memberError || !member) return json({ error: 'That member was not found.' }, 404);
+  if (member.auth_user_id) return json({ error: 'This member already has an account.' }, 409);
+
+  const { data: usernameMatch, error: usernameError } = await adminClient
+    .from('club_members')
+    .select('id')
+    .eq('username', username)
+    .maybeSingle();
+  if (usernameError) return json({ error: usernameError.message }, 400);
+  if (usernameMatch && usernameMatch.id !== memberId) return json({ error: 'That username is already in use.' }, 409);
+
+  const { data: created, error: createError } = await adminClient.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { club_member_id: memberId, username },
+  });
+  if (createError || !created.user) return json({ error: createError?.message || 'Could not create the authentication user.' }, 400);
+
+  const { error: updateError } = await adminClient
+    .from('club_members')
+    .update({ username, auth_user_id: created.user.id })
+    .eq('id', memberId);
+
+  if (updateError) {
+    await adminClient.auth.admin.deleteUser(created.user.id);
+    return json({ error: 'The login was created but could not be linked to the member record: ' + updateError.message }, 500);
+  }
+
+  return json({
+    success: true,
+    member: { id: member.id, display_name: member.display_name, username },
+  });
+});
