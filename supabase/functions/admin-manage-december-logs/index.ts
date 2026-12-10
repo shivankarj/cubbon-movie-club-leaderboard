@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
   }
   if (!url || !key) return json({ error: 'Server-side Supabase configuration is missing.' }, 500);
 
-  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '');
+  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return json({ error: 'Administrator sign-in is required.' }, 401);
 
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
