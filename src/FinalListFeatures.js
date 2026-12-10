@@ -254,7 +254,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
         </form>
       )}
 
-      {session && (
+      {open && session && (
         <div className="mt-5">
           <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-3" style={{ borderColor: line }}>
             <p className="text-sm">Signed in{member ? ' as ' + member.display_name : ''}</p>
