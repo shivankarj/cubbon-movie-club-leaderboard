@@ -89,7 +89,7 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
       setDrafts((previous) => {
         const next = { ...previous };
         (data.members || []).forEach((member) => {
-          next[member.id] = next[member.id] || { username: member.username || '', email: '', password: '' };
+          next[member.id] = next[member.id] || { username: member.username || '', password: '' };
         });
         return next;
       });
@@ -114,8 +114,8 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
 
   async function createMemberAccount(member) {
     const draft = drafts[member.id] || {};
-    if (!draft.username?.trim() || !draft.email?.trim() || !draft.password) {
-      setError('Enter a username, email address and temporary password for ' + member.display_name + '.');
+    if (!draft.username?.trim() || !draft.password) {
+      setError('Enter a username and temporary password for ' + member.display_name + '.');
       return;
     }
     if (draft.password.length < 8) {
@@ -131,7 +131,6 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
           action: 'create',
           member_id: member.id,
           username: draft.username.trim(),
-          email: draft.email.trim(),
           password: draft.password,
         },
       });
@@ -140,7 +139,7 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
       setNotice('Account created for ' + member.display_name + '. Share the login details with them securely.');
       setDrafts((previous) => ({
         ...previous,
-        [member.id]: { ...previous[member.id], password: '', email: '', username: data.member?.username || draft.username },
+        [member.id]: { ...previous[member.id], password: '', username: data.member?.username || draft.username },
       }));
       await loadMembers();
     } catch (e) {
@@ -239,7 +238,7 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
                   </div>
                 </div>
                 <h4 className="text-lg mb-2">Member accounts</h4>
-                <p className="text-xs mb-4" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>Create a login for each registered member. Use a temporary password and share it privately. Members can change it after signing in once password-reset support is added.</p>
+                <p className="text-xs mb-4" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>Create a username and temporary password for each registered member. No email address is needed. Share the login details privately.</p>
                 {loadingMembers ? <p className="py-5 text-sm">Loading member registry…</p> : (
                   <div className="space-y-3">
                     {members.map((member) => {
@@ -251,9 +250,8 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
                             <span className="text-[10px] uppercase tracking-wider" style={{ color: member.has_account ? '#39734D' : muted }}>{member.has_account ? 'Account created' : 'No account yet'}</span>
                           </div>
                           {!member.has_account && (
-                            <div className="grid sm:grid-cols-3 gap-2">
+                            <div className="grid sm:grid-cols-2 gap-2">
                               <input placeholder="Username" value={draft.username || ''} onChange={(e) => setDrafts((p) => ({ ...p, [member.id]: { ...p[member.id], username: e.target.value } }))} className="min-w-0 p-2 border text-sm" style={{ borderColor: line }} />
-                              <input type="email" placeholder="Member email" value={draft.email || ''} onChange={(e) => setDrafts((p) => ({ ...p, [member.id]: { ...p[member.id], email: e.target.value } }))} className="min-w-0 p-2 border text-sm" style={{ borderColor: line }} />
                               <input type="password" placeholder="Temporary password" value={draft.password || ''} onChange={(e) => setDrafts((p) => ({ ...p, [member.id]: { ...p[member.id], password: e.target.value } }))} className="min-w-0 p-2 border text-sm" style={{ borderColor: line }} />
                               <button disabled={busyMember === member.id} onClick={() => createMemberAccount(member)} className="sm:col-span-3 p-2 text-xs uppercase tracking-widest text-white disabled:opacity-50" style={{ background: accent }}>{busyMember === member.id ? 'Creating…' : 'Create member account'}</button>
                             </div>
