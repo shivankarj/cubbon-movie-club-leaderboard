@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import FinalListFeatures from './FinalListFeatures';
+import authClient from './supabaseAuthClient';
 
 // Browser polyfill so browser runtimes never throw on process.env
 if (typeof globalThis !== 'undefined' && !globalThis.process) {
@@ -135,7 +136,6 @@ const createDirectSupabaseClient = (url) => {
 };
 
 const supabase = createDirectSupabaseClient(getLiveSupabaseUrl());
-const authClient = createClient(LIVE_SUPABASE_URL, LIVE_SUPABASE_KEY);
 
 const INDIAN_ALLOWED_PLATFORMS = [
   'hotstar',
