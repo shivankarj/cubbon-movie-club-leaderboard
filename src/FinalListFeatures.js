@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import authClient from './supabaseAuthClient';
 
 const supabase = authClient;
@@ -24,6 +24,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
   const [open, setOpen] = useState(false);
   const [decemberLogs, setDecemberLogs] = useState([]);
   const [items, setItems] = useState([]);
+  const itemsTouched = useRef(false);
   const [listId, setListId] = useState(null);
   const [published, setPublished] = useState(false);
   const [manualImdb, setManualImdb] = useState('');
@@ -52,7 +53,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
 
   useEffect(() => {
     if (!session) {
-      setMember(null); setIsAdmin(false); setItems([]); setListId(null);
+      setMember(null); setIsAdmin(false); setItems([]); itemsTouched.current = false; setListId(null);
       return;
     }
     let alive = true;
@@ -93,8 +94,8 @@ export default function FinalListFeatures({ onOpenAdmin }) {
       const { data: saved, error: itemsError } = await supabase.from('top10_items').select('*').eq('list_id', list.id).order('position');
       if (!alive) return;
       if (itemsError) setError('Could not load your saved list: ' + itemsError.message);
-      else setItems((saved || []).map(x => ({ ...x, key: x.id })));
-    } else { setListId(null); setPublished(false); setItems([]); }
+      else if (!itemsTouched.current) setItems((saved || []).map(x => ({ ...x, key: x.id })));
+    } else { setListId(null); setPublished(false); if (!itemsTouched.current) setItems([]); }
     setBusy(false);
   }
 
@@ -119,6 +120,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
 
   function addFromLog(log) {
     if (items.length >= 10 || selectedLogIds.has(String(log.id))) return;
+    itemsTouched.current = true;
     setItems(prev => [...prev, {
       key: 'draft-' + String(log.id), movie_title: log.movie || log.title || 'Untitled film',
       imdb_url: log.imdb || '', imdb_id: imdbIdFrom(log.imdb), poster_url: log.poster || '',
@@ -142,16 +144,22 @@ export default function FinalListFeatures({ onOpenAdmin }) {
       } catch (_) {}
     }
     if (!title) { setError('Enter the film title. IMDb metadata could not be retrieved automatically.'); return; }
-    setItems(prev => [...prev, {
+    itemsTouched.current = true;
+    setItems(prev => {
+      if (prev.some(item => item.imdb_id === imdbId)) return prev;
+      if (prev.length >= 10) return prev;
+      return [...prev, {
       key: 'manual-' + imdbId, movie_title: title, imdb_url: 'https://www.imdb.com/title/' + imdbId + '/',
       imdb_id: imdbId, poster_url: poster, source_log_id: null
-    }]);
+      }];
+    });
     setManualImdb(''); setManualTitle(''); setManualPoster('');
   }
 
   function moveItem(index, delta) {
     const target = index + delta;
     if (target < 0 || target >= items.length) return;
+    itemsTouched.current = true;
     setItems(prev => { const next = [...prev]; [next[index], next[target]] = [next[target], next[index]]; return next; });
   }
 
@@ -184,7 +192,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
       }));
       const { error: insertError } = await supabase.from('top10_items').insert(rows);
       if (insertError) throw insertError;
-      setPublished(true); setNotice('Your Top 10 has been saved. You can edit and resave it until the deadline.');
+      setPublished(true); itemsTouched.current = false; setNotice('Your Top 10 has been saved. You can edit and resave it until the deadline.');
       await loadMemberWorkspace(member.id);
     } catch (e) { setError(e.message || 'Could not save your Top 10.'); }
     finally { setBusy(false); }
@@ -294,7 +302,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
                   <div className="min-w-0 flex-1"><p className="text-sm font-bold truncate">{item.movie_title}</p>{item.imdb_url && <a href={item.imdb_url} target="_blank" rel="noreferrer" className="text-[10px] underline" style={{ color: muted }}>IMDb</a>}</div>
                   <button type="button" disabled={!submissionOpen || index === 0} onClick={() => moveItem(index, -1)} className="px-2 py-1 border rounded text-sm disabled:opacity-30" style={{ borderColor: line }}>↑</button>
                   <button type="button" disabled={!submissionOpen || index === items.length - 1} onClick={() => moveItem(index, 1)} className="px-2 py-1 border rounded text-sm disabled:opacity-30" style={{ borderColor: line }}>↓</button>
-                  <button type="button" disabled={!submissionOpen} onClick={() => setItems(prev => prev.filter((_, i) => i !== index))} className="px-2 py-1 text-sm disabled:opacity-30" style={{ color: accent }}>×</button>
+                  <button type="button" disabled={!submissionOpen} onClick={() => { itemsTouched.current = true; setItems(prev => prev.filter((_, i) => i !== index)); }} className="px-2 py-1 text-sm disabled:opacity-30" style={{ color: accent }}>×</button>
                 </div>)}
                 {items.length === 0 && <p className="text-sm py-4" style={{ color: muted }}>Your list is empty. Choose films below.</p>}
               </div>
