@@ -143,8 +143,8 @@ alter table public.top10_items enable row level security;
 alter table public.club_settings enable row level security;
 
 -- Member names can be shown publicly, but account mappings remain private.
+revoke all on public.club_members from anon, authenticated;
 grant select (id, display_name, is_active) on public.club_members to anon, authenticated;
-grant all on public.club_members to authenticated;
 drop policy if exists "Active member names are public" on public.club_members;
 create policy "Active member names are public"
   on public.club_members for select
@@ -252,6 +252,9 @@ create policy "Admins manage club settings"
   with check (public.is_club_admin());
 
 -- The app will use these functions through authenticated Supabase sessions.
+revoke all on function public.is_club_admin() from public, anon;
+revoke all on function public.current_member_id() from public, anon;
+revoke all on function public.top10_submission_open() from public, anon;
 grant execute on function public.is_club_admin() to authenticated;
 grant execute on function public.current_member_id() to authenticated;
 grant execute on function public.top10_submission_open() to authenticated;
