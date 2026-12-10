@@ -246,7 +246,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
           <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-3" style={{ borderColor: line }}>
             <p className="text-sm">Signed in{member ? ' as ' + member.display_name : ''}</p>
             <div className="flex gap-2">
-              {isAdmin && <button type="button" onClick={() => setAdminOpen(v => !v)} className="text-xs underline">{adminOpen ? 'Close member management' : 'Manage member accounts'}</button>}
+              {isAdmin && <button type="button" onClick={() => { setAdminOpen(v => { const next = !v; if (next) loadMembers(); return next; }); }} className="text-xs underline">{adminOpen ? 'Close member management' : 'Manage member accounts'}</button>}
               <button type="button" onClick={signOut} className="text-xs underline">Sign out</button>
             </div>
           </div>
