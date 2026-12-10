@@ -32,10 +32,11 @@ export default function FinalListPortal({ logs = [], onSelectUser, onOpenMovieAd
     const map = new Map();
     logs.forEach((log) => {
       const name = (log.name || 'Anonymous').trim();
-      if (!map.has(name)) map.set(name, { name, count: 0, points: 0 });
+      if (!map.has(name)) map.set(name, { name, count: 0, points: 0, movies: [] });
       const member = map.get(name);
       member.count += 1;
       member.points += Number(log.points) || 1;
+      member.movies.push({ title: log.movie || 'Untitled film', poster: log.poster || '', points: Number(log.points) || 1 });
     });
     return [...map.values()].sort((a, b) =>
       sortBy === 'points'
@@ -182,14 +183,42 @@ export default function FinalListPortal({ logs = [], onSelectUser, onOpenMovieAd
           <button onClick={() => setSortBy('points')} className="px-3 py-1.5 border" style={{ borderColor: sortBy === 'points' ? accent : line, color: sortBy === 'points' ? accent : muted }}>By points</button>
           <button onClick={() => setSortBy('films')} className="px-3 py-1.5 border" style={{ borderColor: sortBy === 'films' ? accent : line, color: sortBy === 'films' ? accent : muted }}>By films</button>
         </div>
-        {leaderboard.length ? leaderboard.slice(0, 10).map((member, index) => (
-          <button key={member.name} onClick={() => onSelectUser && onSelectUser(member.name)} className="w-full grid grid-cols-[38px_1fr_auto_auto] sm:grid-cols-[52px_1fr_100px_100px] items-center gap-3 py-4 text-left border-b hover:bg-white/40 transition-colors" style={{ borderColor: line }}>
-            <span className="text-2xl sm:text-3xl" style={{ color: index < 3 ? accent : '#A7A397' }}>{String(index + 1).padStart(2, '0')}</span>
-            <span className="min-w-0"><span className="block text-base sm:text-xl truncate">{member.name}</span><span className="text-[10px] uppercase tracking-widest" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>{member.count} films logged</span></span>
-            <span className="text-right"><strong className="block text-xl sm:text-2xl font-normal">{member.points}</strong><small className="text-[9px] uppercase tracking-widest" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>Points</small></span>
-            <span className="hidden sm:block text-right"><strong className="block text-xl font-normal">{member.count}</strong><small className="text-[9px] uppercase tracking-widest" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>Films</small></span>
-          </button>
-        )) : <p className="py-10 text-center text-sm" style={{ color: muted }}>The leaderboard will take shape as films are added.</p>}
+        {leaderboard.length ? (
+          <div className="divide-y" style={{ borderColor: line }}>
+            {leaderboard.slice(0, 10).map((member, index) => (
+              <button key={member.name} onClick={() => onSelectUser && onSelectUser(member.name)} className="w-full flex items-center justify-between gap-3 py-4 px-2 text-left transition-colors hover:bg-white/40" style={{ borderColor: line }}>
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="w-8 shrink-0 text-xl sm:text-2xl" style={{ color: index < 3 ? accent : '#A7A397' }}>{String(index + 1).padStart(2, '0')}</span>
+                  <span className="min-w-0"><span className="block text-base sm:text-xl truncate">{member.name}</span><span className="text-[10px] uppercase tracking-widest" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>{member.count} films logged</span></span>
+                </span>
+                <span className="flex items-center gap-3 sm:gap-5 shrink-0">
+                  <span className="hidden sm:flex -space-x-2 overflow-hidden">
+                    {member.movies.slice(0, 4).map((movie, i) => movie.poster && movie.poster !== 'N/A' ? <img key={i} src={movie.poster} alt={movie.title} title={movie.title} loading="lazy" className="w-7 h-10 object-cover border" style={{ borderColor: line }} /> : null)}
+                  </span>
+                  <span className="text-right"><strong className="block text-xl sm:text-2xl font-normal">{member.points}</strong><small className="text-[9px] uppercase tracking-widest" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>Points</small></span>
+                  <span className="hidden sm:block text-right"><strong className="block text-xl font-normal">{member.count}</strong><small className="text-[9px] uppercase tracking-widest" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>Films</small></span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : <p className="py-10 text-center text-sm" style={{ color: muted }}>The leaderboard will take shape as films are added.</p>}
+      </section>
+
+      <section className="px-1">
+        <div className="flex items-end justify-between gap-3 border-b pb-3" style={{ borderColor: ink }}>
+          <div><p className="text-[10px] uppercase tracking-[.25em]" style={{ color: accent, fontFamily: 'Arial, sans-serif' }}>The December watchlist</p><h2 className="text-3xl sm:text-4xl mt-1">Films logged <span className="text-base align-middle" style={{ color: muted }}>({logs.length})</span></h2></div>
+        </div>
+        {logs.length ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-5">
+            {logs.map((log, index) => (
+              <button key={log.id || index} onClick={() => onSelectUser && onSelectUser((log.name || '').trim())} className="text-left border p-2 transition-colors hover:bg-white/50" style={{ background: paper, borderColor: line }}>
+                {log.poster && log.poster !== 'N/A' ? <img src={log.poster} alt={log.movie || 'Movie poster'} loading="lazy" className="w-full aspect-[2/3] object-cover" /> : <div className="w-full aspect-[2/3] flex items-center justify-center p-3 text-center" style={{ background: '#EAE4D8', color: muted }}><span className="text-sm">{log.movie || 'Poster unavailable'}</span></div>}
+                <span className="block mt-2 text-sm leading-snug">{log.movie || 'Untitled film'}</span>
+                <span className="block mt-1 text-[10px] uppercase tracking-wider" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>{log.name || 'Anonymous'} · {Number(log.points) || 1} pts</span>
+              </button>
+            ))}
+          </div>
+        ) : <p className="py-8 text-center text-sm" style={{ color: muted }}>Films will appear here as they are logged.</p>}
       </section>
 
       <section className="px-1 pb-6">
