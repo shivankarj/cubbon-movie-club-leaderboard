@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import FinalListFeatures from './FinalListFeatures';
 
 // Browser polyfill so browser runtimes never throw on process.env
 if (typeof globalThis !== 'undefined' && !globalThis.process) {
@@ -1423,6 +1424,8 @@ export default function App() {
                 <span>GET. SET. LOG.</span>
               </p>
             </div>
+
+            <FinalListFeatures />
 
             {loading ? (
               <div
