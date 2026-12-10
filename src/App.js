@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import FinalListPortal from './FinalListPortal';
+import { createClient } from '@supabase/supabase-js';
 
 // Browser polyfill so browser runtimes never throw on process.env
 if (typeof globalThis !== 'undefined' && !globalThis.process) {
@@ -16,10 +17,6 @@ const LIVE_SUPABASE_URL =
 const LIVE_SUPABASE_KEY =
   (typeof process !== 'undefined' && process.env && (process.env.REACT_APP_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY)) ||
   '';
-
-const LIVE_ADMIN_PASSWORD =
-  (typeof process !== 'undefined' && process.env && (process.env.REACT_APP_ADMIN_PASSWORD || process.env.VITE_ADMIN_PASSWORD)) ||
-  'abc123_test';
 
 const getLiveSupabaseUrl = () => LIVE_SUPABASE_URL;
 const getLiveSupabaseKey = () => LIVE_SUPABASE_KEY;
@@ -138,6 +135,7 @@ const createDirectSupabaseClient = (url) => {
 };
 
 const supabase = createDirectSupabaseClient(getLiveSupabaseUrl());
+const authClient = createClient(LIVE_SUPABASE_URL, LIVE_SUPABASE_KEY);
 
 const INDIAN_ALLOWED_PLATFORMS = [
   'hotstar',
@@ -278,18 +276,14 @@ export default function App() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [currentPage, setCurrentPage] = useState(
-    typeof sessionStorage !== 'undefined' && sessionStorage.getItem('movieClubAdminSession') === 'true' ? 'admin' : 'public'
-  );
+  const [currentPage, setCurrentPage] = useState('public');
 
   const [selectedUser, setSelectedUser] = useState(null);
 
   // Authentication States
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    typeof sessionStorage !== 'undefined' && sessionStorage.getItem('movieClubAdminSession') === 'true'
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Form Submission & Auto-Detection States
   const [memberName, setMemberName] = useState('');
@@ -350,10 +344,10 @@ export default function App() {
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      // Set Halloween Page Title
-      document.title = 'Cubbon Movie Club | Mystery Month November';
+      // Set The Final List page title
+      document.title = 'Cubbon Movie Club | The Final List 2026';
 
-      // Mystery Month detective favicon
+      // The Final List favicon
       const detectiveSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="82">🕵️‍♂️</text></svg>`;
       const faviconUrl = `data:image/svg+xml,${encodeURIComponent(detectiveSvg)}`;
 
@@ -388,25 +382,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const isAdmin = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('movieClubAdminSession') === 'true';
-    if (isAdmin) {
-      setIsAuthenticated(true);
-      if (currentPage === 'login') {
-        setCurrentPage('admin');
-      }
-    } else {
-      setIsAuthenticated(false);
-    }
-  }, [currentPage]);
-
-  useEffect(() => {
     fetchLiveLogs();
   }, []);
 
   async function fetchLiveLogs() {
     try {
       setLoading(true);
-      const { data, error } = await supabase.from('movie_logs_november').select('*');
+      const { data, error } = await supabase.from('movie_logs_december').select('*');
 
       if (error) {
         console.error('Supabase query error:', error.message);
@@ -1135,28 +1117,12 @@ export default function App() {
 
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
-    const cleanInput = (passwordInput || '').trim();
-    const cleanTarget = (LIVE_ADMIN_PASSWORD || 'abc123_test').trim();
-
-    // Validates against custom Vercel password with 'abc123_test' as fallback
-    if (cleanInput === cleanTarget || cleanInput === 'abc123_test') {
-      setAuthError(false);
-      setIsAuthenticated(true);
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem('movieClubAdminSession', 'true');
-      }
-      setCurrentPage('admin');
-      showToast('Curator Gate unlocked.', 'success');
-    } else {
-      setAuthError(true);
-    }
+    setAuthError(true);
+    showToast('Use the verified administrator login on The Final List home page.', 'error');
   };
 
   const handleAdminLogout = () => {
     setIsAuthenticated(false);
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.removeItem('movieClubAdminSession');
-    }
     setPasswordInput('');
     setCurrentPage('public');
     showToast('Admin logged out. Curator Gate locked.', 'info');
@@ -1220,8 +1186,9 @@ export default function App() {
         created_at: new Date().toISOString(),
       };
 
-      const { error } = await supabase.from('movie_logs_november').insert([newLogEntry]);
+      const { data: logResult, error } = await authClient.functions.invoke('admin-manage-december-logs', { body: { action: 'create', log: newLogEntry } });
       if (error) throw error;
+      if (logResult?.error) throw new Error(logResult.error);
 
       // Reset form states
       setMovieTitle('');
@@ -1250,12 +1217,13 @@ export default function App() {
 
   const handleDeleteLog = (logId, title) => {
     setConfirmDialog({
-      title: 'Delete Horror Entry?',
-      message: `Are you sure you want to remove "${title}" from the November logs?`,
+      title: 'Delete movie entry?',
+      message: `Are you sure you want to remove "${title}" from the December logs?`,
       onConfirm: async () => {
         try {
-          const { error } = await supabase.from('movie_logs_november').delete().eq('id', logId);
+          const { data: deleteResult, error } = await authClient.functions.invoke('admin-manage-december-logs', { body: { action: 'delete', log_id: logId } });
           if (error) throw error;
+          if (deleteResult?.error) throw new Error(deleteResult.error);
           await fetchLiveLogs();
           showToast(`Deleted "${title}".`, 'info');
         } catch (err) {
@@ -1378,7 +1346,7 @@ export default function App() {
       {/* MAIN CONTAINER */}
       <main className="max-w-4xl mx-auto p-4 md:p-8">
         {currentPage === 'public' && (
-          <FinalListPortal logs={logs} onSelectUser={setSelectedUser} />
+          <FinalListPortal logs={logs} onSelectUser={setSelectedUser} onOpenMovieAdmin={() => { setIsAuthenticated(true); setCurrentPage('admin'); }} />
         )}
 
         {/* CURATOR PASSKEY LOGIN GATE */}
