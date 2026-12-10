@@ -14,7 +14,7 @@ const muted = '#77766E';
 const accent = '#B64D36';
 const line = '#D8D0C2';
 
-export default function FinalListPortal({ logs = [], onSelectUser }) {
+export default function FinalListPortal({ logs = [], onSelectUser, onOpenMovieAdmin }) {
   const [sortBy, setSortBy] = useState('points');
   const [adminOpen, setAdminOpen] = useState(false);
   const [session, setSession] = useState(null);
@@ -173,10 +173,6 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
         </div>
       </section>
 
-      <p className="px-3 py-2 text-[10px] leading-relaxed border" style={{ background: '#FFF8E9', borderColor: '#E4D4B7', color: '#7A6344', fontFamily: 'Arial, sans-serif' }}>
-        PREVIEW NOTE · The public leaderboard is still using the existing November feed. December logging and Top 10 submissions will be connected in the next stage.
-      </p>
-
       <section className="px-1">
         <div className="flex items-end justify-between gap-3 border-b pb-3" style={{ borderColor: ink }}>
           <div><p className="text-[10px] uppercase tracking-[.25em]" style={{ color: accent, fontFamily: 'Arial, sans-serif' }}>The scoreboard</p><h2 className="text-3xl sm:text-4xl mt-1">The leaderboard</h2></div>
@@ -233,6 +229,7 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
                 <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
                   <p className="text-sm">Signed in as <strong>{session.user.email}</strong></p>
                   <div className="flex gap-2">
+                    <button onClick={onOpenMovieAdmin} className="px-3 py-2 text-xs text-white" style={{ background: accent }}>Open movie logging</button>
                     <button onClick={loadMembers} className="px-3 py-2 border text-xs" style={{ borderColor: line }}>Refresh members</button>
                     <button onClick={signOut} className="px-3 py-2 border text-xs" style={{ borderColor: line }}>Sign out</button>
                   </div>
