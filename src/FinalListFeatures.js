@@ -3,6 +3,7 @@ import authClient from './supabaseAuthClient';
 
 const supabase = authClient;
 const ink = '#252923', paper = '#F4F0E7', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
+// Final List member submissions remain open until 10 January 2027 at 11:59 pm IST.
 const deadlineFallback = '2027-01-10T23:59:59+05:30';
 
 function imdbIdFrom(value) {
