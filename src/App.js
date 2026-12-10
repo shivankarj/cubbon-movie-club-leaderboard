@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { createClient } from '@supabase/supabase-js';
 import FinalListFeatures from './FinalListFeatures';
 import authClient from './supabaseAuthClient';
 
