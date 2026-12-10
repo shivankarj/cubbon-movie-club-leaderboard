@@ -17,7 +17,16 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  let serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const secretKeysJson = Deno.env.get('SUPABASE_SECRET_KEYS');
+  if (!serviceRoleKey && secretKeysJson) {
+    try {
+      const secretKeys = JSON.parse(secretKeysJson);
+      serviceRoleKey = secretKeys.default || Object.values(secretKeys)[0] as string;
+    } catch {
+      // Fall through to the configuration error below.
+    }
+  }
   if (!supabaseUrl || !serviceRoleKey) {
     return json({ error: 'The function is missing its server-side Supabase configuration.' }, 500);
   }
