@@ -216,7 +216,7 @@ export default function FinalListPortal({ logs = [], onSelectUser }) {
       </section>
 
       <footer className="pt-5 border-t text-center" style={{ borderColor: line }}>
-        <button onClick={() => { setAdminOpen(!adminOpen); setError(''); setNotice(''); }} className="text-[10px] uppercase tracking-[.25em] underline underline-offset-4" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>
+        <button id="final-list-admin-login" onClick={() => { setAdminOpen(!adminOpen); setError(''); setNotice(''); }} className="text-[10px] uppercase tracking-[.25em] underline underline-offset-4" style={{ color: muted, fontFamily: 'Arial, sans-serif' }}>
           {adminOpen ? 'Close admin access' : 'Admin login'}
         </button>
         {adminOpen && (
