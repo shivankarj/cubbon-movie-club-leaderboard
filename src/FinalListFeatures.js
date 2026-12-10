@@ -204,6 +204,10 @@ export default function FinalListFeatures({ onOpenAdmin }) {
     setLoadingMembers(false);
   }
 
+  useEffect(() => {
+    if (isAdmin && adminOpen) loadMembers();
+  }, [isAdmin, adminOpen]);
+
   async function createMemberAccount(memberRow) {
     const draft = drafts[memberRow.id] || {};
     if (!draft.username?.trim() || !draft.password) { setError('Enter a username and temporary password for ' + memberRow.display_name + '.'); return; }
@@ -246,7 +250,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
           <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-3" style={{ borderColor: line }}>
             <p className="text-sm">Signed in{member ? ' as ' + member.display_name : ''}</p>
             <div className="flex gap-2">
-              {isAdmin && <button type="button" onClick={() => { setAdminOpen(v => { const next = !v; if (next) loadMembers(); return next; }); }} className="text-xs underline">{adminOpen ? 'Close member management' : 'Manage member accounts'}</button>}
+              {isAdmin && <button type="button" onClick={() => setAdminOpen(v => !v)} className="text-xs underline">{adminOpen ? 'Close member management' : 'Manage member accounts'}</button>}
               <button type="button" onClick={signOut} className="text-xs underline">Sign out</button>
             </div>
           </div>
@@ -259,6 +263,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
               </div>
               <p className="text-xs mb-3" style={{ color: muted }}>Create usernames and temporary passwords. No member email address is required.</p>
               {loadingMembers ? <p className="text-sm">Loading members…</p> : <div className="space-y-3">
+                {members.length === 0 && !loadingMembers ? <p className="text-sm py-3" style={{ color: muted }}>No members were returned. Check the error message below or refresh.</p> : null}
                 {members.map(m => {
                   const draft = drafts[m.id] || {};
                   return <div key={m.id} className="bg-white border rounded-lg p-3" style={{ borderColor: line }}>
