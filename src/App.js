@@ -1345,6 +1345,12 @@ export default function App() {
         <div className="flex w-auto shrink-0 items-center justify-end gap-2 sm:gap-3 ml-auto">
           {currentPage === 'public' ? (
             <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPublicTab(current => current === 'activity' ? 'home' : 'activity')}
+                className="text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#D8D0C2]/70 bg-[#F4F0E7] px-3 py-1.5 rounded-xl transition-all"
+              >
+                {publicTab === 'activity' ? '← HOME' : 'LEADERBOARD'}
+              </button>
               {isAuthenticated ? (
                 <>
                   <button
@@ -1400,58 +1406,15 @@ export default function App() {
       <main className="max-w-4xl mx-auto p-4 md:p-8">
         {currentPage === 'public' && (
           <div className="space-y-6">
-            {/* REPLACEABLE THE FINAL LIST BANNER IMAGE: upload a new file as public/final-list-banner.jpg */}
-            <div className="mb-0 overflow-hidden border border-[#D8D0C2]/70 bg-[#252923]">
-              <img
-                src="/mystery-month-banner.jpg"
-                alt="The Final List banner"
-                className="block w-full max-h-64 object-cover"
-                onError={(event) => { event.currentTarget.style.display = 'none'; }}
-              />
-            </div>
-            {/* THE FINAL LIST THEME BANNER */}
-            <div className="text-left pt-2 pb-4 border-b border-[#D8D0C2]/70">
+            <div className="text-left pt-2 pb-5 border-b border-[#D8D0C2]/70">
               <div
-                className="text-2xl md:text-4xl font-bold tracking-widest uppercase flex flex-col gap-1 leading-none"
+                className="text-xl sm:text-2xl md:text-4xl font-bold tracking-[.12em] uppercase flex flex-col gap-1 leading-tight"
                 style={{ fontFamily: "'Syncopate', sans-serif" }}
               >
-                <span className="text-[#B64D36]">THE FINAL LIST</span>
-                <span className="text-[#252923]">DECEMBER</span>
+                <span className="text-[#B64D36]">CUBBON MOVIE CLUB'S</span>
+                <span className="text-[#252923]">BEST OF 2026</span>
               </div>
-              <p
-                className="text-[11px] font-extrabold tracking-widest text-[#252923] mt-3 uppercase flex items-center gap-2"
-                style={{ fontFamily: "'Syncopate', sans-serif" }}
-              >
-                <span>GET. SET. LOG.</span>
-              </p>
             </div>
-
-            <nav aria-label="Main sections" className="flex items-center gap-2 border-b border-[#D8D0C2] pb-3">
-              <button
-                type="button"
-                onClick={() => setPublicTab('home')}
-                aria-current={publicTab === 'home' ? 'page' : undefined}
-                className={`px-4 py-2 text-[10px] sm:text-xs font-black uppercase tracking-widest border rounded-lg transition-colors ${
-                  publicTab === 'home'
-                    ? 'bg-[#252923] text-[#F4F0E7] border-[#252923]'
-                    : 'bg-transparent text-[#252923] border-[#D8D0C2] hover:border-[#B64D36] hover:text-[#B64D36]'
-                }`}
-              >
-                Home
-              </button>
-              <button
-                type="button"
-                onClick={() => setPublicTab('activity')}
-                aria-current={publicTab === 'activity' ? 'page' : undefined}
-                className={`px-4 py-2 text-[10px] sm:text-xs font-black uppercase tracking-widest border rounded-lg transition-colors ${
-                  publicTab === 'activity'
-                    ? 'bg-[#252923] text-[#F4F0E7] border-[#252923]'
-                    : 'bg-transparent text-[#252923] border-[#D8D0C2] hover:border-[#B64D36] hover:text-[#B64D36]'
-                }`}
-              >
-                Club Activity
-              </button>
-            </nav>
 
             {publicTab === 'home' && (
               <div className="space-y-8">
