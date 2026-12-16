@@ -91,17 +91,6 @@ export default function PublicFinalLists() {
 
   return (
     <section className="space-y-6" style={{ color: ink }}>
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-3" style={{ borderColor: ink }}>
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.22em]" style={{ color: accent }}>The Final List · 2026</p>
-          <h2 className="mt-1 text-2xl md:text-3xl font-black uppercase tracking-[-.04em]" style={{ fontFamily: "'Syncopate', sans-serif" }}>OUR TOP 10s</h2>
-          <p className="mt-1 text-xs" style={{ color: muted }}>The films that made everyone's year.</p>
-        </div>
-        <span className="text-xs font-bold" style={{ color: muted }}>
-          {lists.length} {lists.length === 1 ? 'list' : 'lists'} submitted
-        </span>
-      </div>
-
       {loading && <p className="py-8 text-center text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Loading submitted lists…</p>}
       {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line, background: paper }}>{error}</p>}
       {!loading && !error && alphabeticalLists.length === 0 && (
