@@ -91,6 +91,10 @@ export default function PublicFinalLists() {
 
   return (
     <section className="space-y-6" style={{ color: ink }}>
+      <div className="border-b pb-3" style={{ borderColor: ink }}>
+        <h2 className="text-xl md:text-2xl font-black uppercase tracking-[-.03em]" style={{ fontFamily: "'Syncopate', sans-serif" }}>THE MEMBERS' TOP 10s</h2>
+        <p className="mt-1 text-xs" style={{ color: muted }}>The films that made everyone's year.</p>
+      </div>
       {loading && <p className="py-8 text-center text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Loading submitted lists…</p>}
       {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line, background: paper }}>{error}</p>}
       {!loading && !error && alphabeticalLists.length === 0 && (
