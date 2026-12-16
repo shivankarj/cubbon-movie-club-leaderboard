@@ -1406,9 +1406,17 @@ export default function App() {
       <main className="max-w-4xl mx-auto p-4 md:p-8">
         {currentPage === 'public' && (
           <div className="space-y-6">
-            <div className="text-left pt-2 pb-5 border-b border-[#D8D0C2]/70">
+            <div className="mb-0 overflow-hidden border border-[#D8D0C2]/70 bg-[#252923]">
+              <img
+                src="/mystery-month-banner.jpg"
+                alt="Cubbon Movie Club's Best of 2026"
+                className="block w-full max-h-64 object-cover"
+                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+              />
+            </div>
+            <div className="text-left pt-2 pb-3 border-b border-[#D8D0C2]/70">
               <div
-                className="text-xl sm:text-2xl md:text-4xl font-bold tracking-[.12em] uppercase flex flex-col gap-1 leading-tight"
+                className="text-lg sm:text-xl md:text-2xl font-bold tracking-[.1em] uppercase flex flex-col gap-1 leading-tight"
                 style={{ fontFamily: "'Syncopate', sans-serif" }}
               >
                 <span className="text-[#B64D36]">CUBBON MOVIE CLUB'S</span>
