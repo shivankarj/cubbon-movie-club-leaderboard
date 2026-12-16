@@ -277,6 +277,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   const [currentPage, setCurrentPage] = useState('public');
+  const [publicTab, setPublicTab] = useState('home');
 
   const [selectedUser, setSelectedUser] = useState(null);
 
@@ -1425,10 +1426,43 @@ export default function App() {
               </p>
             </div>
 
-            <FinalListFeatures />
-            <PublicFinalLists />
+            <nav aria-label="Main sections" className="flex items-center gap-2 border-b border-[#D8D0C2] pb-3">
+              <button
+                type="button"
+                onClick={() => setPublicTab('home')}
+                aria-current={publicTab === 'home' ? 'page' : undefined}
+                className={`px-4 py-2 text-[10px] sm:text-xs font-black uppercase tracking-widest border rounded-lg transition-colors ${
+                  publicTab === 'home'
+                    ? 'bg-[#252923] text-[#F4F0E7] border-[#252923]'
+                    : 'bg-transparent text-[#252923] border-[#D8D0C2] hover:border-[#B64D36] hover:text-[#B64D36]'
+                }`}
+              >
+                Home
+              </button>
+              <button
+                type="button"
+                onClick={() => setPublicTab('activity')}
+                aria-current={publicTab === 'activity' ? 'page' : undefined}
+                className={`px-4 py-2 text-[10px] sm:text-xs font-black uppercase tracking-widest border rounded-lg transition-colors ${
+                  publicTab === 'activity'
+                    ? 'bg-[#252923] text-[#F4F0E7] border-[#252923]'
+                    : 'bg-transparent text-[#252923] border-[#D8D0C2] hover:border-[#B64D36] hover:text-[#B64D36]'
+                }`}
+              >
+                Club Activity
+              </button>
+            </nav>
 
-            {loading ? (
+            {publicTab === 'home' && (
+              <div className="space-y-8">
+                <FinalListFeatures />
+                <PublicFinalLists />
+              </div>
+            )}
+
+            {publicTab === 'activity' && (
+              <div className="space-y-8">
+                {loading ? (
               <div
                 className="text-center py-16 text-xs font-bold tracking-widest text-[#B64D36] uppercase animate-pulse"
                 style={{ fontFamily: "'Syncopate', sans-serif" }}
@@ -1796,8 +1830,11 @@ export default function App() {
                     </div>
                   )}
                 </section>
-              </>
+                </>
+                )}
+              </div>
             )}
+
           </div>
         )}
 
