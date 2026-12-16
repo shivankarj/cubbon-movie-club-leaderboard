@@ -230,14 +230,17 @@ export default function FinalListFeatures({ onOpenAdmin }) {
   }
 
   return (
-    <section className="my-6 border rounded-2xl p-4 sm:p-6" style={{ background: paper, borderColor: line, color: ink }}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold">Rank Your Top 10 Films</h2>
+    <section className="my-6 border rounded-2xl overflow-hidden" style={{ background: paper, borderColor: line, color: ink }}>
+      <div className="grid grid-cols-[minmax(0,1fr)_104px] sm:grid-cols-[minmax(0,1fr)_160px]">
+        <div className="p-4 sm:p-6 flex flex-col justify-center gap-2">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold uppercase leading-tight tracking-tight" style={{ fontFamily: "'Syncopate', sans-serif" }}>Rank Your Top 10 Films.</h2>
+          <p className="text-xs sm:text-sm leading-relaxed" style={{ color: muted }}>Choose the ten films that made your year and put them in order.</p>
         </div>
-        <button type="button" onClick={() => setOpen(v => !v)} className="px-5 py-3 rounded-xl border text-sm font-bold uppercase tracking-wider" style={{ borderColor: line }}>
-          {open ? 'Close' : session ? 'Open my list' : 'Member Login'}
-        </button>
+        <div className="flex items-center justify-center p-3 sm:p-5" style={{ background: accent }}>
+          <button type="button" onClick={() => setOpen(v => !v)} className="w-full px-2 sm:px-4 py-3 rounded-lg border text-xs sm:text-sm font-bold uppercase tracking-wider" style={{ borderColor: paper, color: paper }}>
+            {open ? 'Close' : session ? 'Open my list' : 'Login'}
+          </button>
+        </div>
       </div>
 
       {open && !session && (
