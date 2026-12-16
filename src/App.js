@@ -1416,7 +1416,7 @@ export default function App() {
             </div>
             <div className="text-left pt-2 pb-3 border-b border-[#D8D0C2]/70">
               <div
-                className="text-lg sm:text-xl md:text-2xl font-bold tracking-[.1em] uppercase flex flex-col gap-1 leading-tight"
+                className="text-2xl md:text-4xl font-bold tracking-widest uppercase flex flex-col gap-1 leading-none"
                 style={{ fontFamily: "'Syncopate', sans-serif" }}
               >
                 <span className="text-[#B64D36]">CUBBON MOVIE CLUB'S</span>
