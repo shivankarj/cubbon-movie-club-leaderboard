@@ -170,32 +170,28 @@ export default function FinalListFeatures({ onOpenAdmin }) {
     }
     setBusy(true); setError(''); setNotice('');
     try {
-      let currentListId = listId;
-      if (!currentListId) {
-        const { data: created, error: createError } = await supabase.from('top10_lists')
-          .insert({ member_id: member.id, is_published: true, submitted_at: new Date().toISOString() })
-          .select('id').single();
-        if (createError) throw createError;
-        currentListId = created.id; setListId(currentListId);
-      } else {
-        const { error: updateError } = await supabase.from('top10_lists')
-          .update({ is_published: true, submitted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-          .eq('id', currentListId);
-        if (updateError) throw updateError;
-        const { error: deleteError } = await supabase.from('top10_items').delete().eq('list_id', currentListId);
-        if (deleteError) throw deleteError;
-      }
-      const rows = items.map((item, index) => ({
-        list_id: currentListId, position: index + 1, movie_title: item.movie_title,
-        imdb_url: item.imdb_url || null, imdb_id: item.imdb_id || null,
-        poster_url: item.poster_url || null, source_log_id: item.source_log_id || null
+      const rows = items.map(item => ({
+        movie_title: item.movie_title,
+        imdb_url: item.imdb_url || null,
+        imdb_id: item.imdb_id || null,
+        poster_url: item.poster_url || null,
+        source_log_id: item.source_log_id || null
       }));
-      const { error: insertError } = await supabase.from('top10_items').insert(rows);
-      if (insertError) throw insertError;
-      setPublished(true); itemsTouched.current = false; setNotice('Your Top 10 has been saved. You can edit and resave it until the deadline.');
+      const { data: savedListId, error: saveError } = await supabase.rpc('submit_top10_list', {
+        p_items: rows
+      });
+      if (saveError) throw saveError;
+      if (!savedListId) throw new Error('The database did not confirm that your list was saved.');
+      setListId(savedListId);
+      setPublished(true);
+      itemsTouched.current = false;
+      setNotice('Your Top 10 has been saved. You can edit and resave it until the deadline.');
       await loadMemberWorkspace(member.id);
-    } catch (e) { setError(e.message || 'Could not save your Top 10.'); }
-    finally { setBusy(false); }
+    } catch (e) {
+      setError(e.message || 'Could not save your Top 10.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function loadMembers() {
