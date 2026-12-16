@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import FinalListFeatures from './FinalListFeatures';
+import PublicFinalLists from './PublicFinalLists';
 import authClient from './supabaseAuthClient';
 
 // Browser polyfill so browser runtimes never throw on process.env
@@ -1425,6 +1426,7 @@ export default function App() {
             </div>
 
             <FinalListFeatures />
+            <PublicFinalLists />
 
             {loading ? (
               <div
