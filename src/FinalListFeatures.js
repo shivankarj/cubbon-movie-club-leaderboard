@@ -233,12 +233,10 @@ export default function FinalListFeatures({ onOpenAdmin }) {
     <section className="my-6 border rounded-2xl p-4 sm:p-6" style={{ background: paper, borderColor: line, color: ink }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-[.22em] font-bold" style={{ color: accent }}>The Final List · Member Area</p>
-          <h2 className="text-xl sm:text-2xl font-black mt-1">Your Top 10 of 2026</h2>
-          <p className="text-xs mt-1" style={{ color: muted }}>Submissions close 10 January 2027, 11:59 pm IST.</p>
+          <h2 className="text-xl sm:text-2xl font-black">Rank Your Top 10 Films</h2>
         </div>
         <button type="button" onClick={() => setOpen(v => !v)} className="px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider" style={{ borderColor: line }}>
-          {open ? 'Close' : session ? 'Open my list' : 'Member login'}
+          {open ? 'Close' : session ? 'Open my list' : 'Login'}
         </button>
       </div>
 
