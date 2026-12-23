@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import authClient from './supabaseAuthClient';
 
 const supabase = authClient;
-const ink = '#252923', paper = '#F4F0E7', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
+const ink = '#252923', paper = '#F4F0E7', memberPaper = '#F0EBE1', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
 
 function usePublishedFinalLists(channelSuffix) {
   const [lists, setLists] = useState([]);
@@ -84,13 +84,12 @@ function buildRankings(lists, items, members) {
     if (!aggregates.has(key)) {
       aggregates.set(key, {
         key, movie_title: item.movie_title, poster_url: item.poster_url || '',
-        imdb_url: item.imdb_url || '', points: 0, memberIds: new Set(), firstPlaceCount: 0
+        points: 0, memberIds: new Set(), firstPlaceCount: 0
       });
     }
     const film = aggregates.get(key);
     // Prefer a usable poster/IMDb link if a later copy has one.
     if (!film.poster_url && item.poster_url) film.poster_url = item.poster_url;
-    if (!film.imdb_url && item.imdb_url) film.imdb_url = item.imdb_url;
     const list = lists.find(entry => entry.id === item.list_id);
     if (!list || film.memberIds.has(list.member_id)) return;
     film.memberIds.add(list.member_id);
@@ -126,12 +125,15 @@ export function CollectiveTop10() {
     <section className="overflow-hidden rounded-2xl border" style={{ borderColor: ink, background: paper, color: ink }}>
       <div className="p-5 sm:p-7" style={{ background: '#252923', color: paper }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[10px] font-bold uppercase tracking-[.22em]" style={{ color: '#D8D0C2' }}>Cubbon Movie Club · The Collective Ranking</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.22em]" style={{ color: '#D8D0C2' }}>The Collective Ranking</p>
           <span className="rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider" style={{ borderColor: '#B64D36', color: '#F4F0E7' }}>Live</span>
         </div>
-        <h2 className="mt-3 text-xl sm:text-2xl md:text-3xl font-black uppercase leading-tight"
-          style={{ fontFamily: "'Syncopate', sans-serif" }}>Our Top 10 Films of 2026</h2>
-        <p className="mt-2 text-xs" style={{ color: '#D8D0C2' }}>
+        <h2 className="mt-3 text-2xl sm:text-3xl md:text-4xl font-bold uppercase leading-none tracking-widest flex flex-col gap-1"
+          style={{ fontFamily: "'Syncopate', sans-serif" }}>
+          <span style={{ color: '#B64D36' }}>Cubbon Movie Club's</span>
+          <span style={{ color: '#F4F0E7' }}>Best of 2026</span>
+        </h2>
+        <p className="mt-3 text-xs" style={{ color: '#D8D0C2' }}>
           {memberCount ? 'The club’s collective ranking, shaped by ' + memberCount + (memberCount === 1 ? ' member’s list.' : ' members’ lists.') : 'The collective ranking will take shape as members submit their lists.'}
         </p>
       </div>
@@ -150,12 +152,11 @@ export function CollectiveTop10() {
             {rankings.map((film, index) => (
               <article key={film.key} className="flex items-center gap-3 sm:gap-5 py-3 sm:py-4">
                 <div className="w-8 sm:w-10 shrink-0 text-center">
-                  <span className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: index < 3 ? accent : muted }}>{String(index + 1).padStart(2, '0')}</span>
+                  <span className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: index < 3 ? accent : muted }}>{index + 1}</span>
                 </div>
                 {poster(film)}
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm sm:text-base font-bold leading-snug">{film.movie_title}</h3>
-                  {film.imdb_url && <a href={film.imdb_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] underline" style={{ color: muted }}>IMDb</a>}
                 </div>
                 <div className="shrink-0 text-right pl-2">
                   <p className="text-lg sm:text-xl font-black tabular-nums" style={{ color: accent }}>{film.points}<span className="ml-1 text-[9px] font-bold uppercase">pts</span></p>
@@ -205,7 +206,7 @@ export default function PublicFinalLists() {
         <p className="mt-1 text-xs" style={{ color: muted }}>The films that made everyone's year.</p>
       </div>
       {loading && <p className="py-8 text-center text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Loading submitted lists…</p>}
-      {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line, background: paper }}>{error}</p>}
+      {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line, background: memberPaper }}>{error}</p>}
       {!loading && !error && recentLists.length === 0 && (
         <div className="rounded-xl border p-6 text-center" style={{ background: paper, borderColor: line }}>
           <h3 className="font-bold">The lists are taking shape.</h3>
@@ -233,10 +234,9 @@ export default function PublicFinalLists() {
                     <div className="mx-auto w-full max-w-[250px] text-center">
                       {poster(first, 'block w-full rounded-md shadow-sm')}
                       <div className="mt-3 flex items-baseline justify-center gap-3">
-                        <span className="text-2xl font-black tabular-nums" style={{ color: accent }}>01</span>
+                        <span className="text-2xl font-black tabular-nums" style={{ color: accent }}>1</span>
                         <span className="text-base md:text-lg font-bold">{first.movie_title}</span>
                       </div>
-                      {first.imdb_url && <a href={first.imdb_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] underline" style={{ color: muted }}>IMDb</a>}
                     </div>
                   )}
                   <div className="hidden md:block" aria-hidden="true" />
@@ -248,10 +248,9 @@ export default function PublicFinalLists() {
                         <div key={item.id} className="min-w-0 text-center">
                           {poster(item, 'mx-auto w-full max-w-[190px] aspect-[2/3] rounded-md')}
                           <div className="mt-2 flex items-baseline justify-center gap-2 text-left">
-                            <span className="shrink-0 text-base md:text-lg font-black tabular-nums" style={{ color: accent }}>{String(item.position || index + 2).padStart(2, '0')}</span>
+                            <span className="shrink-0 text-base md:text-lg font-black tabular-nums" style={{ color: accent }}>{item.position || index + 2}</span>
                             <span className="min-w-0 text-xs md:text-sm font-semibold leading-snug">{item.movie_title}</span>
                           </div>
-                          {item.imdb_url && <a href={item.imdb_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] underline" style={{ color: muted }}>IMDb</a>}
                         </div>
                       ))}
                     </div>
