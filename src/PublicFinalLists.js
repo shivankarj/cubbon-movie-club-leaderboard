@@ -112,13 +112,27 @@ export function CollectiveTop10() {
   const { lists, items, members, loading, error } = usePublishedFinalLists('collective');
   const rankings = useMemo(() => buildRankings(lists, items, members), [lists, items, members]);
   const memberCount = lists.length;
-  const poster = (film) => film.poster_url ? (
+  const poster = (film, className) => film.poster_url ? (
     <img src={film.poster_url} alt={film.movie_title + ' poster'} loading="lazy"
-      className="h-24 w-16 sm:h-28 sm:w-[76px] object-contain rounded-sm"
-      style={{ background: '#EAE4D9' }} />
+      className={className} style={{ objectFit: 'contain', background: '#EAE4D9' }} />
   ) : (
-    <div className="h-24 w-16 sm:h-28 sm:w-[76px] flex items-center justify-center rounded-sm p-2 text-[10px] text-center font-bold"
+    <div className={className + ' flex items-center justify-center rounded-sm p-3 text-center text-xs font-bold'}
       style={{ background: '#D8D0C2', color: muted }}>{film.movie_title}</div>
+  );
+
+  const filmDetails = (film, position, featured = false) => (
+    <div className={featured ? 'mt-4 text-center' : 'mt-2 text-center'}>
+      <div className="flex items-baseline justify-center gap-2">
+        <span className={featured ? 'text-4xl sm:text-5xl font-black tabular-nums' : 'text-xl sm:text-2xl font-black tabular-nums'}
+          style={{ color: accent }}>{position}</span>
+        <h3 className={featured ? 'text-base sm:text-lg font-bold leading-snug' : 'text-xs sm:text-sm font-bold leading-snug'}>{film.movie_title}</h3>
+      </div>
+      <p className={featured ? 'mt-2 text-xs' : 'mt-1 text-[10px] sm:text-xs'} style={{ color: muted }}>
+        <span className="font-bold" style={{ color: accent }}>{film.points} pts</span>
+        <span className="mx-2">·</span>
+        {film.memberCount} {film.memberCount === 1 ? 'member' : 'members'}
+      </p>
+    </div>
   );
 
   return (
@@ -148,25 +162,24 @@ export function CollectiveTop10() {
           </div>
         )}
         {!loading && !error && rankings.length > 0 && (
-          <div className="divide-y" style={{ borderColor: line }}>
-            {rankings.map((film, index) => (
-              <article key={film.key} className="flex items-center gap-3 sm:gap-5 py-3 sm:py-4">
-                <div className="w-8 sm:w-10 shrink-0 text-center">
-                  <span className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: index < 3 ? accent : muted }}>{index + 1}</span>
+          <div>
+            {poster(rankings[0], 'mx-auto block w-full max-w-[230px] sm:max-w-[260px] max-h-[390px] rounded-md shadow-sm')}
+            {filmDetails(rankings[0], 1, true)}
+            {rankings.length > 1 && (
+              <div className="mt-8 border-t pt-6" style={{ borderColor: line }}>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-7 md:gap-x-8 md:gap-y-9">
+                  {rankings.slice(1).map((film, index) => (
+                    <article key={film.key} className="min-w-0 text-center">
+                      {poster(film, 'mx-auto block w-full max-w-[190px] aspect-[2/3] rounded-md')}
+                      {filmDetails(film, index + 2)}
+                    </article>
+                  ))}
                 </div>
-                {poster(film)}
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm sm:text-base font-bold leading-snug">{film.movie_title}</h3>
-                </div>
-                <div className="shrink-0 text-right pl-2">
-                  <p className="text-lg sm:text-xl font-black tabular-nums" style={{ color: accent }}>{film.points}<span className="ml-1 text-[9px] font-bold uppercase">pts</span></p>
-                  <p className="text-[10px] sm:text-xs" style={{ color: muted }}>{film.memberCount} {film.memberCount === 1 ? 'member' : 'members'}</p>
-                </div>
-              </article>
-            ))}
+              </div>
+            )}
           </div>
         )}
-        <p className="mt-4 border-t pt-3 text-[10px]" style={{ borderColor: line, color: muted }}>
+        <p className="mt-6 border-t pt-3 text-[10px]" style={{ borderColor: line, color: muted }}>
           Points: 1st = 10, 2nd = 9, continuing down to 10th = 1. Ties are broken by member count, then No. 1 votes.
         </p>
       </div>
