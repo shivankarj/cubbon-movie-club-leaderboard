@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import FinalListFeatures from './FinalListFeatures';
-import PublicFinalLists from './PublicFinalLists';
+import PublicFinalLists, { CollectiveTop10 } from './PublicFinalLists';
 import authClient from './supabaseAuthClient';
 
 // Browser polyfill so browser runtimes never throw on process.env
@@ -1426,6 +1426,7 @@ export default function App() {
 
             {publicTab === 'home' && (
               <div className="space-y-8">
+                <CollectiveTop10 />
                 <FinalListFeatures />
                 <PublicFinalLists />
               </div>
