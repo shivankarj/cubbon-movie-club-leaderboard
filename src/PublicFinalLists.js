@@ -122,16 +122,11 @@ export function CollectiveTop10() {
 
   const filmDetails = (film, position, featured = false) => (
     <div className={featured ? 'mt-4 text-center' : 'mt-2 text-center'}>
-      <div className="flex items-center justify-center gap-2">
-        <span className={featured ? 'text-4xl sm:text-5xl font-black tabular-nums leading-none' : 'text-xl sm:text-2xl font-black tabular-nums leading-none shrink-0'}
-          style={{ color: accent }}>{position}</span>
+      <div className="flex min-w-0 items-center justify-center gap-2">
+        <span className={(featured ? 'h-10 min-w-10 text-lg sm:h-12 sm:min-w-12 sm:text-xl' : 'h-7 min-w-7 text-xs sm:h-8 sm:min-w-8 sm:text-sm') + ' inline-flex shrink-0 items-center justify-center rounded-lg px-2 font-black leading-none tabular-nums'}
+          style={{ background: accent, color: paper }}>{position}</span>
         <h3 title={film.movie_title} className={(featured ? 'text-base sm:text-lg' : 'text-xs sm:text-sm') + ' min-w-0 max-w-full truncate text-left font-bold leading-snug'}>{film.movie_title}</h3>
       </div>
-      <p className={featured ? 'mt-2 text-xs' : 'mt-1 text-[10px] sm:text-xs'} style={{ color: muted }}>
-        <span className="font-bold" style={{ color: accent }}>{film.points} pts</span>
-        <span className="mx-2">·</span>
-        {film.memberCount} {film.memberCount === 1 ? 'member' : 'members'}
-      </p>
     </div>
   );
 
