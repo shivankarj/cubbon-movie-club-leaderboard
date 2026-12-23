@@ -121,12 +121,10 @@ export function CollectiveTop10() {
   );
 
   const filmDetails = (film, position, featured = false) => (
-    <div className={featured ? 'mt-4 text-center' : 'mt-2 text-center'}>
-      <div className="flex min-w-0 items-center justify-center gap-2">
-        <span className={(featured ? 'h-10 min-w-10 text-lg sm:h-12 sm:min-w-12 sm:text-xl' : 'h-7 min-w-7 text-xs sm:h-8 sm:min-w-8 sm:text-sm') + ' inline-flex shrink-0 items-center justify-center rounded-lg px-2 font-black leading-none tabular-nums'}
-          style={{ background: accent, color: paper }}>{position}</span>
-        <h3 title={film.movie_title} className={(featured ? 'text-base sm:text-lg' : 'text-xs sm:text-sm') + ' min-w-0 max-w-full truncate text-left font-bold leading-snug'}>{film.movie_title}</h3>
-      </div>
+    <div className={(featured ? 'mt-4' : 'mt-2') + ' flex min-w-0 flex-col items-center gap-2 text-center'}>
+      <span className={(featured ? 'h-10 min-w-10 text-lg sm:h-12 sm:min-w-12 sm:text-xl' : 'h-7 min-w-7 text-xs sm:h-8 sm:min-w-8 sm:text-sm') + ' inline-flex shrink-0 items-center justify-center rounded-lg px-2 font-black leading-none tabular-nums'}
+        style={{ background: accent, color: paper }}>{position}</span>
+      <h3 title={film.movie_title} className={(featured ? 'text-base sm:text-lg' : 'text-xs sm:text-sm') + ' w-full min-w-0 truncate text-center font-bold leading-snug'}>{film.movie_title}</h3>
     </div>
   );
 
