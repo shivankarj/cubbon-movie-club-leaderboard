@@ -125,7 +125,7 @@ export function CollectiveTop10() {
       <div className="flex items-baseline justify-center gap-2">
         <span className={featured ? 'text-4xl sm:text-5xl font-black tabular-nums' : 'text-xl sm:text-2xl font-black tabular-nums'}
           style={{ color: accent }}>{position}</span>
-        <h3 className={featured ? 'text-base sm:text-lg font-bold leading-snug' : 'text-xs sm:text-sm font-bold leading-snug'}>{film.movie_title}</h3>
+        <h3 title={film.movie_title} className={(featured ? 'text-base sm:text-lg' : 'text-xs sm:text-sm') + ' max-w-full min-w-0 truncate font-bold leading-snug'}>{film.movie_title}</h3>
       </div>
       <p className={featured ? 'mt-2 text-xs' : 'mt-1 text-[10px] sm:text-xs'} style={{ color: muted }}>
         <span className="font-bold" style={{ color: accent }}>{film.points} pts</span>
@@ -138,18 +138,11 @@ export function CollectiveTop10() {
   return (
     <section className="overflow-hidden rounded-2xl border" style={{ borderColor: ink, background: paper, color: ink }}>
       <div className="p-5 sm:p-7" style={{ background: '#252923', color: paper }}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[10px] font-bold uppercase tracking-[.22em]" style={{ color: '#D8D0C2' }}>The Collective Ranking</p>
-          <span className="rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider" style={{ borderColor: '#B64D36', color: '#F4F0E7' }}>Live</span>
-        </div>
-        <h2 className="mt-3 text-2xl sm:text-3xl md:text-4xl font-bold uppercase leading-none tracking-widest flex flex-col gap-1"
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase leading-none tracking-widest flex flex-col gap-1"
           style={{ fontFamily: "'Syncopate', sans-serif" }}>
           <span style={{ color: '#B64D36' }}>Cubbon Movie Club's</span>
           <span style={{ color: '#F4F0E7' }}>Best of 2026</span>
         </h2>
-        <p className="mt-3 text-xs" style={{ color: '#D8D0C2' }}>
-          {memberCount ? 'The club’s collective ranking, shaped by ' + memberCount + (memberCount === 1 ? ' member’s list.' : ' members’ lists.') : 'The collective ranking will take shape as members submit their lists.'}
-        </p>
       </div>
 
       <div className="p-4 sm:p-6">
