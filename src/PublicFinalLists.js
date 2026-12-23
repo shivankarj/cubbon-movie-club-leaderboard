@@ -1,62 +1,180 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import authClient from './supabaseAuthClient';
 
 const supabase = authClient;
 const ink = '#252923', paper = '#F4F0E7', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
 
-export default function PublicFinalLists() {
+function usePublishedFinalLists() {
   const [lists, setLists] = useState([]);
   const [items, setItems] = useState([]);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      setLoading(true);
-      setError('');
-      const { data: publishedLists, error: listError } = await supabase
-        .from('top10_lists')
-        .select('id, member_id, submitted_at')
-        .eq('is_published', true);
-      if (listError) {
-        if (active) { setError('Could not load submitted lists: ' + listError.message); setLoading(false); }
-        return;
-      }
-
-      const safeLists = publishedLists || [];
-      if (!safeLists.length) {
-        if (active) { setLists([]); setItems([]); setMembers([]); setLoading(false); }
-        return;
-      }
-
-      const listIds = safeLists.map(list => list.id);
-      const memberIds = [...new Set(safeLists.map(list => list.member_id))];
-      const [{ data: savedItems, error: itemsError }, { data: memberRows, error: membersError }] = await Promise.all([
-        supabase.from('top10_items')
-          .select('id, list_id, position, movie_title, imdb_url, poster_url')
-          .in('list_id', listIds)
-          .order('position', { ascending: true }),
-        supabase.from('club_members')
-          .select('id, display_name')
-          .in('id', memberIds)
-      ]);
-
-      if (!active) return;
-      if (itemsError || membersError) {
-        setError('Could not load all list details: ' + (itemsError || membersError).message);
-      } else {
-        setLists(safeLists);
-        setItems(savedItems || []);
-        setMembers(memberRows || []);
-      }
+  const load = useCallback(async (showLoading = false) => {
+    if (showLoading) setLoading(true);
+    setError('');
+    const { data: publishedLists, error: listError } = await supabase
+      .from('top10_lists')
+      .select('id, member_id, submitted_at, updated_at')
+      .eq('is_published', true);
+    if (listError) {
+      setError('Could not load submitted lists: ' + listError.message);
       setLoading(false);
+      return;
     }
-    load();
-    return () => { active = false; };
+
+    const safeLists = publishedLists || [];
+    if (!safeLists.length) {
+      setLists([]); setItems([]); setMembers([]); setLoading(false);
+      return;
+    }
+
+    const listIds = safeLists.map(list => list.id);
+    const memberIds = [...new Set(safeLists.map(list => list.member_id))];
+    const [{ data: savedItems, error: itemsError }, { data: memberRows, error: membersError }] = await Promise.all([
+      supabase.from('top10_items')
+        .select('id, list_id, position, movie_title, imdb_url, imdb_id, poster_url')
+        .in('list_id', listIds)
+        .order('position', { ascending: true }),
+      supabase.from('club_members')
+        .select('id, display_name')
+        .in('id', memberIds)
+    ]);
+
+    if (itemsError || membersError) {
+      setError('Could not load all list details: ' + (itemsError || membersError).message);
+    } else {
+      setLists(safeLists);
+      setItems(savedItems || []);
+      setMembers(memberRows || []);
+    }
+    setLoading(false);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    load(true);
+    const refresh = () => { if (active) load(false); };
+    const channel = supabase.channel('public-final-lists-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'top10_lists' }, refresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'top10_items' }, refresh)
+      .subscribe();
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [load]);
+
+  return { lists, items, members, loading, error };
+}
+
+function buildRankings(lists, items, members) {
+  const memberById = Object.fromEntries(members.map(member => [member.id, member]));
+  const publishedListIds = new Set(lists.map(list => list.id));
+  const aggregates = new Map();
+
+  items.filter(item => publishedListIds.has(item.list_id)).forEach(item => {
+    const position = Number(item.position);
+    if (!Number.isInteger(position) || position < 1 || position > 10) return;
+    const imdbId = (item.imdb_id || '').trim().toLowerCase();
+    const titleKey = (item.movie_title || '').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const key = imdbId ? 'imdb:' + imdbId : 'title:' + titleKey;
+    if (!key || key === 'title:') return;
+    if (!aggregates.has(key)) {
+      aggregates.set(key, {
+        key, movie_title: item.movie_title, poster_url: item.poster_url || '',
+        imdb_url: item.imdb_url || '', points: 0, memberIds: new Set(), firstPlaceCount: 0
+      });
+    }
+    const film = aggregates.get(key);
+    // Prefer a usable poster/IMDb link if a later copy has one.
+    if (!film.poster_url && item.poster_url) film.poster_url = item.poster_url;
+    if (!film.imdb_url && item.imdb_url) film.imdb_url = item.imdb_url;
+    const list = lists.find(entry => entry.id === item.list_id);
+    if (!list || film.memberIds.has(list.member_id)) return;
+    film.memberIds.add(list.member_id);
+    film.points += 11 - position;
+    if (position === 1) film.firstPlaceCount += 1;
+  });
+
+  return [...aggregates.values()]
+    .map(film => ({ ...film, memberCount: film.memberIds.size }))
+    .sort((a, b) =>
+      b.points - a.points ||
+      b.memberCount - a.memberCount ||
+      b.firstPlaceCount - a.firstPlaceCount ||
+      a.movie_title.localeCompare(b.movie_title, undefined, { sensitivity: 'base' })
+    )
+    .slice(0, 10);
+}
+
+export function CollectiveTop10() {
+  const { lists, items, members, loading, error } = usePublishedFinalLists();
+  const rankings = useMemo(() => buildRankings(lists, items, members), [lists, items, members]);
+  const memberCount = lists.length;
+  const poster = (film) => film.poster_url ? (
+    <img src={film.poster_url} alt={film.movie_title + ' poster'} loading="lazy"
+      className="h-24 w-16 sm:h-28 sm:w-[76px] object-contain rounded-sm"
+      style={{ background: '#EAE4D9' }} />
+  ) : (
+    <div className="h-24 w-16 sm:h-28 sm:w-[76px] flex items-center justify-center rounded-sm p-2 text-[10px] text-center font-bold"
+      style={{ background: '#D8D0C2', color: muted }}>{film.movie_title}</div>
+  );
+
+  return (
+    <section className="overflow-hidden rounded-2xl border" style={{ borderColor: ink, background: paper, color: ink }}>
+      <div className="p-5 sm:p-7" style={{ background: '#252923', color: paper }}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[10px] font-bold uppercase tracking-[.22em]" style={{ color: '#D8D0C2' }}>Cubbon Movie Club · The Collective Ranking</p>
+          <span className="rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider" style={{ borderColor: '#B64D36', color: '#F4F0E7' }}>Live</span>
+        </div>
+        <h2 className="mt-3 text-xl sm:text-2xl md:text-3xl font-black uppercase leading-tight"
+          style={{ fontFamily: "'Syncopate', sans-serif" }}>Our Top 10 Films of 2026</h2>
+        <p className="mt-2 text-xs" style={{ color: '#D8D0C2' }}>
+          {memberCount ? 'The club’s collective ranking, shaped by ' + memberCount + (memberCount === 1 ? ' member’s list.' : ' members’ lists.') : 'The collective ranking will take shape as members submit their lists.'}
+        </p>
+      </div>
+
+      <div className="p-4 sm:p-6">
+        {loading && <p className="py-6 text-center text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Calculating the club ranking…</p>}
+        {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line }}>{error}</p>}
+        {!loading && !error && rankings.length === 0 && (
+          <div className="rounded-xl border border-dashed p-6 text-center" style={{ borderColor: line }}>
+            <p className="font-bold">The race for the Top 10 starts here.</p>
+            <p className="mt-1 text-xs" style={{ color: muted }}>The first complete member list will set the collective ranking in motion.</p>
+          </div>
+        )}
+        {!loading && !error && rankings.length > 0 && (
+          <div className="divide-y" style={{ borderColor: line }}>
+            {rankings.map((film, index) => (
+              <article key={film.key} className="flex items-center gap-3 sm:gap-5 py-3 sm:py-4">
+                <div className="w-8 sm:w-10 shrink-0 text-center">
+                  <span className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: index < 3 ? accent : muted }}>{String(index + 1).padStart(2, '0')}</span>
+                </div>
+                {poster(film)}
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm sm:text-base font-bold leading-snug">{film.movie_title}</h3>
+                  {film.imdb_url && <a href={film.imdb_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] underline" style={{ color: muted }}>IMDb</a>}
+                </div>
+                <div className="shrink-0 text-right pl-2">
+                  <p className="text-lg sm:text-xl font-black tabular-nums" style={{ color: accent }}>{film.points}<span className="ml-1 text-[9px] font-bold uppercase">pts</span></p>
+                  <p className="text-[10px] sm:text-xs" style={{ color: muted }}>{film.memberCount} {film.memberCount === 1 ? 'member' : 'members'}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        <p className="mt-4 border-t pt-3 text-[10px]" style={{ borderColor: line, color: muted }}>
+          Points: 1st = 10, 2nd = 9, continuing down to 10th = 1. Ties are broken by member count, then No. 1 votes.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export default function PublicFinalLists() {
+  const { lists, items, members, loading, error } = usePublishedFinalLists();
   const memberById = useMemo(
     () => Object.fromEntries(members.map(member => [member.id, member])),
     [members]
@@ -67,22 +185,13 @@ export default function PublicFinalLists() {
     Object.values(grouped).forEach(rows => rows.sort((a, b) => a.position - b.position));
     return grouped;
   }, [items]);
-  const alphabeticalLists = useMemo(() => (
-    [...lists].sort((a, b) => {
-      const nameA = memberById[a.member_id]?.display_name || '';
-      const nameB = memberById[b.member_id]?.display_name || '';
-      return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
-    })
-  ), [lists, memberById]);
+  const recentLists = useMemo(() => (
+    [...lists].sort((a, b) => new Date(b.updated_at || b.submitted_at || 0) - new Date(a.updated_at || a.submitted_at || 0))
+  ), [lists]);
 
   const poster = (item, className = '') => item.poster_url ? (
-    <img
-      src={item.poster_url}
-      alt={item.movie_title + ' poster'}
-      loading="lazy"
-      className={className}
-      style={{ objectFit: 'contain', background: '#EAE4D9' }}
-    />
+    <img src={item.poster_url} alt={item.movie_title + ' poster'} loading="lazy"
+      className={className} style={{ objectFit: 'contain', background: '#EAE4D9' }} />
   ) : (
     <div className={className + ' flex items-center justify-center text-xs font-bold text-center p-2'} style={{ background: line, color: muted }}>
       {item.movie_title}
@@ -97,16 +206,15 @@ export default function PublicFinalLists() {
       </div>
       {loading && <p className="py-8 text-center text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Loading submitted lists…</p>}
       {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line, background: paper }}>{error}</p>}
-      {!loading && !error && alphabeticalLists.length === 0 && (
+      {!loading && !error && recentLists.length === 0 && (
         <div className="rounded-xl border p-6 text-center" style={{ background: paper, borderColor: line }}>
           <h3 className="font-bold">The lists are taking shape.</h3>
           <p className="mt-1 text-sm" style={{ color: muted }}>Member Top 10s will appear here once they are submitted.</p>
         </div>
       )}
-
-      {!loading && !error && alphabeticalLists.length > 0 && (
+      {!loading && !error && recentLists.length > 0 && (
         <div className="space-y-10">
-          {alphabeticalLists.map((list, listIndex) => {
+          {recentLists.map(list => {
             const member = memberById[list.member_id];
             const memberItems = itemsByList[list.id] || [];
             const rankedItems = [...memberItems].sort((a, b) => a.position - b.position);
