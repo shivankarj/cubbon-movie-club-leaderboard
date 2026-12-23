@@ -3,7 +3,7 @@ import authClient from './supabaseAuthClient';
 
 const supabase = authClient;
 const ink = '#252923', paper = '#F4F0E7', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
-// Final List member submissions remain open until 10 January 2027 at 11:59 pm IST.
+// Final List member submissions remain open until 31 January 2027 at 11:59 pm IST.
 const deadlineFallback = '2027-01-31T23:59:59+05:30';
 
 function imdbIdFrom(value) {
@@ -297,7 +297,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
                 {items.map((item, index) => <div key={item.key || item.id} className="flex items-center gap-3 p-2 bg-white border rounded-lg" style={{ borderColor: line }}>
                   <span className="w-7 text-center font-black" style={{ color: accent }}>{index + 1}</span>
                   {item.poster_url && <img src={item.poster_url} alt="" className="w-10 h-14 object-cover rounded" />}
-                  <div className="min-w-0 flex-1"><p className="text-sm font-bold truncate">{item.movie_title}</p>{item.imdb_url && <a href={item.imdb_url} target="_blank" rel="noreferrer" className="text-[10px] underline" style={{ color: muted }}>IMDb</a>}</div>
+                  <div className="min-w-0 flex-1"><p className="text-sm font-bold truncate">{item.movie_title}</p></div>
                   <button type="button" disabled={!submissionOpen || index === 0} onClick={() => moveItem(index, -1)} className="px-2 py-1 border rounded text-sm disabled:opacity-30" style={{ borderColor: line }}>↑</button>
                   <button type="button" disabled={!submissionOpen || index === items.length - 1} onClick={() => moveItem(index, 1)} className="px-2 py-1 border rounded text-sm disabled:opacity-30" style={{ borderColor: line }}>↓</button>
                   <button type="button" disabled={!submissionOpen} onClick={() => { itemsTouched.current = true; setItems(prev => prev.filter((_, i) => i !== index)); }} className="px-2 py-1 text-sm disabled:opacity-30" style={{ color: accent }}>×</button>
