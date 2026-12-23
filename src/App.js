@@ -1414,16 +1414,6 @@ export default function App() {
                 onError={(event) => { event.currentTarget.style.display = 'none'; }}
               />
             </div>
-            <div className="text-left pt-2 pb-3 border-b border-[#D8D0C2]/70">
-              <div
-                className="text-2xl md:text-4xl font-bold tracking-widest uppercase flex flex-col gap-1 leading-none"
-                style={{ fontFamily: "'Syncopate', sans-serif" }}
-              >
-                <span className="text-[#B64D36]">CUBBON MOVIE CLUB'S</span>
-                <span className="text-[#252923]">BEST OF 2026</span>
-              </div>
-            </div>
-
             {publicTab === 'home' && (
               <div className="space-y-8">
                 <CollectiveTop10 />
