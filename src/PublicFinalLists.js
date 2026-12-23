@@ -4,7 +4,7 @@ import authClient from './supabaseAuthClient';
 const supabase = authClient;
 const ink = '#252923', paper = '#F4F0E7', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
 
-function usePublishedFinalLists() {
+function usePublishedFinalLists(channelSuffix) {
   const [lists, setLists] = useState([]);
   const [items, setItems] = useState([]);
   const [members, setMembers] = useState([]);
@@ -56,7 +56,7 @@ function usePublishedFinalLists() {
     let active = true;
     load(true);
     const refresh = () => { if (active) load(false); };
-    const channel = supabase.channel('public-final-lists-live')
+    const channel = supabase.channel('public-final-lists-live-' + channelSuffix)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'top10_lists' }, refresh)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'top10_items' }, refresh)
       .subscribe();
@@ -110,7 +110,7 @@ function buildRankings(lists, items, members) {
 }
 
 export function CollectiveTop10() {
-  const { lists, items, members, loading, error } = usePublishedFinalLists();
+  const { lists, items, members, loading, error } = usePublishedFinalLists('collective');
   const rankings = useMemo(() => buildRankings(lists, items, members), [lists, items, members]);
   const memberCount = lists.length;
   const poster = (film) => film.poster_url ? (
@@ -174,7 +174,7 @@ export function CollectiveTop10() {
 }
 
 export default function PublicFinalLists() {
-  const { lists, items, members, loading, error } = usePublishedFinalLists();
+  const { lists, items, members, loading, error } = usePublishedFinalLists('members');
   const memberById = useMemo(
     () => Object.fromEntries(members.map(member => [member.id, member])),
     [members]
