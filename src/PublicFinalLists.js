@@ -122,10 +122,10 @@ export function CollectiveTop10() {
 
   const filmDetails = (film, position, featured = false) => (
     <div className={featured ? 'mt-4 text-center' : 'mt-2 text-center'}>
-      <div className="flex items-baseline justify-center gap-2">
-        <span className={featured ? 'text-4xl sm:text-5xl font-black tabular-nums' : 'text-xl sm:text-2xl font-black tabular-nums'}
+      <div className="flex items-center justify-center gap-2">
+        <span className={featured ? 'text-4xl sm:text-5xl font-black tabular-nums leading-none' : 'text-xl sm:text-2xl font-black tabular-nums leading-none shrink-0'}
           style={{ color: accent }}>{position}</span>
-        <h3 title={film.movie_title} className={(featured ? 'text-base sm:text-lg' : 'text-xs sm:text-sm') + ' max-w-full min-w-0 truncate font-bold leading-snug'}>{film.movie_title}</h3>
+        <h3 title={film.movie_title} className={(featured ? 'text-base sm:text-lg' : 'text-xs sm:text-sm') + ' min-w-0 max-w-full truncate text-left font-bold leading-snug'}>{film.movie_title}</h3>
       </div>
       <p className={featured ? 'mt-2 text-xs' : 'mt-1 text-[10px] sm:text-xs'} style={{ color: muted }}>
         <span className="font-bold" style={{ color: accent }}>{film.points} pts</span>
@@ -239,9 +239,9 @@ export default function PublicFinalLists() {
                   {first && (
                     <div className="mx-auto w-full max-w-[250px] text-center">
                       {poster(first, 'block w-full rounded-md shadow-sm')}
-                      <div className="mt-3 flex items-baseline justify-center gap-3">
-                        <span className="text-2xl font-black tabular-nums" style={{ color: accent }}>1</span>
-                        <span className="text-base md:text-lg font-bold">{first.movie_title}</span>
+                      <div className="mt-3 flex min-w-0 items-center justify-center gap-3">
+                        <span className="shrink-0 text-2xl font-black leading-none tabular-nums" style={{ color: accent }}>1</span>
+                        <span title={first.movie_title} className="min-w-0 truncate text-left text-base md:text-lg font-bold">{first.movie_title}</span>
                       </div>
                     </div>
                   )}
@@ -253,9 +253,9 @@ export default function PublicFinalLists() {
                       {rest.map((item, index) => (
                         <div key={item.id} className="min-w-0 text-center">
                           {poster(item, 'mx-auto w-full max-w-[190px] aspect-[2/3] rounded-md')}
-                          <div className="mt-2 flex items-baseline justify-center gap-2 text-left">
-                            <span className="shrink-0 text-base md:text-lg font-black tabular-nums" style={{ color: accent }}>{item.position || index + 2}</span>
-                            <span className="min-w-0 text-xs md:text-sm font-semibold leading-snug">{item.movie_title}</span>
+                          <div className="mt-2 flex min-w-0 items-center justify-center gap-2">
+                            <span className="shrink-0 text-base md:text-lg font-black leading-none tabular-nums" style={{ color: accent }}>{item.position || index + 2}</span>
+                            <span title={item.movie_title} className="block min-w-0 truncate text-left text-xs md:text-sm font-semibold leading-snug">{item.movie_title}</span>
                           </div>
                         </div>
                       ))}
