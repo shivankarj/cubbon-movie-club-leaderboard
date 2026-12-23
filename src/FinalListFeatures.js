@@ -242,8 +242,9 @@ export default function FinalListFeatures({ onOpenAdmin }) {
         </div>
       </div>
 
+      {open && (
       <div className="p-4 sm:p-6">
-      {open && !session && (
+      {!session && (
         <form onSubmit={signIn} className="grid sm:grid-cols-[1fr_1fr_auto] gap-2 mt-5">
           <input required autoComplete="username" placeholder="Member username" value={username} onChange={e => setUsername(e.target.value)} className="min-w-0 p-3 rounded-lg border bg-white text-sm" style={{ borderColor: line }} />
           <input required type="password" autoComplete="current-password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} className="min-w-0 p-3 rounded-lg border bg-white text-sm" style={{ borderColor: line }} />
@@ -335,6 +336,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
       {error && <p role="alert" className="mt-4 text-xs text-red-700">{error}</p>}
       {notice && <p role="status" className="mt-4 text-xs" style={{ color: '#39734D' }}>{notice}</p>}
       </div>
+      )}
     </section>
   );
 }
