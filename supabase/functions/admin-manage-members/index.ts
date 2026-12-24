@@ -85,6 +85,21 @@ Deno.serve(async (req) => {
     return json({ success: true, member: { id: createdMember.id, display_name: createdMember.display_name, username: createdMember.username, is_active: createdMember.is_active, has_account: false } });
   }
 
+  if (body.action === 'delete_account') {
+    const memberId = String(body.member_id || '');
+    if (!memberId) return json({ error: 'Member ID is required.' }, 400);
+    const { data: member, error: memberError } = await adminClient.from('club_members')
+      .select('id, display_name, auth_user_id').eq('id', memberId).maybeSingle();
+    if (memberError || !member) return json({ error: 'That member was not found.' }, 404);
+    if (!member.auth_user_id) return json({ error: 'This member does not have a login account.' }, 409);
+    const { error: authDeleteError } = await adminClient.auth.admin.deleteUser(member.auth_user_id);
+    if (authDeleteError) return json({ error: 'Could not remove the member login: ' + authDeleteError.message }, 400);
+    const { error: updateError } = await adminClient.from('club_members')
+      .update({ username: null, auth_user_id: null }).eq('id', memberId);
+    if (updateError) return json({ error: 'The login was removed, but the member record could not be updated: ' + updateError.message }, 500);
+    return json({ success: true, deleted_account_for: member.display_name });
+  }
+
   if (body.action === 'delete_member') {
     const memberId = String(body.member_id || '');
     if (!memberId) return json({ error: 'Member ID is required.' }, 400);
