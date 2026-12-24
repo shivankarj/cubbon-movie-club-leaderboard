@@ -235,6 +235,17 @@ export default function FinalListFeatures({ onOpenAdmin }) {
     finally { setBusyMember(''); }
   }
 
+  async function deleteMemberAccount(memberRow) {
+    if (!window.confirm('Remove the login for ' + memberRow.display_name + '? Their original member profile, movie logs and Top 10 list will be preserved.')) return;
+    setBusyMember(memberRow.id); setError(''); setNotice('');
+    try {
+      await adminCall({ action: 'delete_account', member_id: memberRow.id });
+      setNotice('Removed the login for ' + memberRow.display_name + '. Their member profile and movie history remain.');
+      await loadMembers();
+    } catch (e) { setError(e.message); }
+    finally { setBusyMember(''); }
+  }
+
   async function deleteMember(memberRow) {
     if (!window.confirm('Delete ' + memberRow.display_name + '? This also deletes their Top 10 list and login account, but not their movie logs.')) return;
     setBusyMember(memberRow.id); setError(''); setNotice('');
@@ -357,7 +368,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
                 <h3 className="font-bold">Member accounts</h3>
                 <button type="button" onClick={loadMembers} className="text-xs underline">Refresh</button>
               </div>
-              <p className="text-xs mb-3" style={{ color: muted }}>Create usernames and temporary passwords. No member email address is required.</p>
+              <p className="text-xs mb-3" style={{ color: muted }}>Create usernames and temporary passwords, or remove a login without deleting the member’s history.</p>
               <div className="grid sm:grid-cols-[1fr_auto] gap-2 mb-4">
                 <input value={newMemberName} onChange={e => setNewMemberName(e.target.value)} placeholder="New member’s display name" className="min-w-0 p-2 border rounded text-sm bg-white" style={{ borderColor: line }} />
                 <button type="button" disabled={busyMember === 'new'} onClick={addMember} className="px-4 py-2 rounded text-xs font-bold text-white disabled:opacity-50" style={{ background: accent }}>{busyMember === 'new' ? 'Adding…' : 'Add member'}</button>
@@ -368,7 +379,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
                   const draft = drafts[m.id] || {};
                   return <div key={m.id} className="bg-white border rounded-lg p-3" style={{ borderColor: line }}>
                     <div className="flex justify-between items-center gap-2 mb-2"><div><strong className="text-sm">{m.display_name}</strong><span className="block text-[10px]" style={{ color: m.has_account ? '#39734D' : muted }}>{m.has_account ? 'Account created' : 'No account'}</span></div><button type="button" disabled={busyMember === m.id} onClick={() => deleteMember(m)} className="text-xs underline disabled:opacity-40" style={{ color: accent }}>Delete member</button></div>
-                    {m.has_account ? <p className="text-xs" style={{ color: muted }}>Username: {m.username}</p> : <div className="grid sm:grid-cols-2 gap-2">
+                    {m.has_account ? <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs" style={{ color: muted }}>Username: {m.username}</p><button type="button" disabled={busyMember === m.id} onClick={() => deleteMemberAccount(m)} className="text-xs underline disabled:opacity-40" style={{ color: accent }}>{busyMember === m.id ? 'Removing…' : 'Remove login only'}</button></div> : <div className="grid sm:grid-cols-2 gap-2">
                       <input placeholder="Username" value={draft.username || ''} onChange={e => setDrafts(p => ({ ...p, [m.id]: { ...p[m.id], username: e.target.value } }))} className="p-2 border rounded text-sm" style={{ borderColor: line }} />
                       <input type="password" placeholder="Temporary password (8+ characters)" value={draft.password || ''} onChange={e => setDrafts(p => ({ ...p, [m.id]: { ...p[m.id], password: e.target.value } }))} className="p-2 border rounded text-sm" style={{ borderColor: line }} />
                       <button type="button" disabled={busyMember === m.id} onClick={() => createMemberAccount(m)} className="sm:col-span-2 p-2 rounded text-xs font-bold text-white disabled:opacity-50" style={{ background: accent }}>{busyMember === m.id ? 'Creating…' : 'Create account'}</button>
