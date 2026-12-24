@@ -110,7 +110,6 @@ function buildRankings(lists, items, members) {
 export function CollectiveTop10() {
   const { lists, items, members, loading, error } = usePublishedFinalLists('collective');
   const rankings = useMemo(() => buildRankings(lists, items, members), [lists, items, members]);
-  const memberCount = lists.length;
   const poster = (film, className) => film.poster_url ? (
     <img src={film.poster_url} alt={film.movie_title + ' poster'} loading="lazy"
       className={className} style={{ objectFit: 'contain', background: '#EAE4D9' }} />
@@ -140,22 +139,18 @@ export function CollectiveTop10() {
       <div className="p-4 sm:p-6">
         {loading && <p className="py-6 text-center text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Calculating the club ranking…</p>}
         {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line }}>{error}</p>}
-        {!loading && !error && rankings.length === 0 && (
-          <div className="rounded-xl border border-dashed p-6 text-center" style={{ borderColor: line }}>
-            <p className="font-bold">The race for the Top 10 starts here.</p>
-            <p className="mt-1 text-xs" style={{ color: muted }}>The first member submissions will set the collective ranking in motion.</p>
-          </div>
-        )}
         {!loading && !error && (
           <div className="space-y-5">
             {Array.from({ length: 10 }, (_, index) => {
               const film = rankings[index];
               const position = index + 1;
-              if (position === 1 && film) {
+              if (position === 1) {
                 return (
                   <article key={film.key} className="pb-6 border-b" style={{ borderColor: line }}>
-                    {poster(film, 'mx-auto block w-full max-w-[300px] sm:max-w-[360px] max-h-[520px] rounded-md shadow-sm')}
-                    {filmDetails(film, 1, true)}
+                    {film ? poster(film, 'mx-auto block w-full max-w-[300px] sm:max-w-[360px] max-h-[520px] rounded-md shadow-sm') : (
+                      <div className="mx-auto w-full max-w-[300px] sm:max-w-[360px] aspect-[2/3] rounded-md flex items-center justify-center text-xs uppercase tracking-wider" style={{ background: '#EAE4D9', color: muted }}>Awaiting selection</div>
+                    )}
+                    {film ? filmDetails(film, 1, true) : <p className="mt-4 text-center text-lg font-bold" style={{ color: muted }}>To be determined</p>}
                   </article>
                 );
               }
@@ -223,8 +218,6 @@ export default function PublicFinalLists() {
             const member = memberById[list.member_id];
             const memberItems = itemsByList[list.id] || [];
             const rankedItems = [...memberItems].sort((a, b) => a.position - b.position);
-            const first = rankedItems.find(item => Number(item.position) === 1) || rankedItems[0];
-            const rest = rankedItems.filter(item => item.id !== first?.id);
             const displayName = member?.display_name || 'Club member';
             return (
               <article key={list.id} className="overflow-hidden rounded-xl border" style={{ borderColor: line, background: paper }}>
