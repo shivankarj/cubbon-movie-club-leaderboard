@@ -122,7 +122,7 @@ export function CollectiveTop10() {
 
   const filmDetails = (film, position) => (
     <div className="mx-auto flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px]">
-      <span className="mb-2 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
+      <span className="mb-[18px] inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
         style={{ background: accent, color: paper }}>{position}</span>
       {film ? poster(film, 'mx-auto block w-full aspect-[2/3] max-h-[520px] rounded-md shadow-sm') : (
         <div className="w-full aspect-[2/3] max-h-[520px] rounded-md flex items-center justify-center text-xs uppercase tracking-wider" style={{ background: '#EAE4D9', color: muted }}>Awaiting selection</div>
