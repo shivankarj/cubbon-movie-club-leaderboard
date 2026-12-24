@@ -347,7 +347,7 @@ export default function App() {
   useEffect(() => {
     if (typeof document !== 'undefined') {
       // Set Halloween Page Title
-      document.title = 'Cubbon Movie Club | Mystery Month December';
+      document.title = 'Cubbon Movie Club | The Final List 2026';
 
       // Mystery Month detective favicon
       const detectiveSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="82">🕵️‍♂️</text></svg>`;
@@ -1327,7 +1327,7 @@ export default function App() {
 
       {/* FINAL LIST HEADER & NAVBAR */}
       <header className="max-w-4xl mx-auto px-4 pt-5 sm:pt-8 flex items-center justify-between gap-3 border-b-2 border-black pb-4 sm:pb-6">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <div
             className="flex flex-col text-sm font-bold tracking-widest leading-tight uppercase select-none"
             style={{ fontFamily: "'Syncopate', sans-serif" }}
@@ -1342,7 +1342,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex w-auto shrink-0 items-center justify-end gap-2 sm:gap-3 ml-auto">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3 ml-auto">
           {currentPage === 'public' ? (
             <div className="flex items-center gap-2">
               <button
