@@ -1347,9 +1347,9 @@ export default function App() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setPublicTab(current => current === 'activity' ? 'home' : 'activity')}
-                className="h-8 inline-flex shrink-0 items-center justify-center text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#D8D0C2]/70 bg-[#F4F0E7] px-3 rounded-xl transition-all"
+                className="h-9 box-border inline-flex shrink-0 items-center justify-center gap-1.5 px-3 rounded-xl border border-[#D8D0C2]/70 bg-[#F4F0E7] text-[10px] leading-none font-bold tracking-[0.12em] uppercase text-[#252923] hover:text-[#B64D36] transition-colors"
               >
-                {publicTab === 'activity' ? '← HOME' : <span className="inline-flex items-center gap-1.5">LEADERBOARD <span className="text-base leading-none" role="img" aria-label="Trophy">🏆</span></span>}
+                {publicTab === 'activity' ? '← HOME' : <span>LEADERBOARD</span><span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-base leading-none" role="img" aria-label="Trophy">🏆</span>}
               </button>
               {isAuthenticated ? (
                 <>
@@ -1376,7 +1376,7 @@ export default function App() {
                   }}
                   className="h-8 inline-flex shrink-0 items-center justify-center text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#D8D0C2]/70 bg-[#F4F0E7] px-3 rounded-xl transition-all"
                 >
-                  <span className="inline-flex items-center gap-1.5">ADMIN <span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span>
+                  <span>ADMIN</span><span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span>
                 </button>
               )}
             </div>
