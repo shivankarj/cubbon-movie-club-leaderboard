@@ -83,7 +83,7 @@ function buildRankings(lists, items, members) {
     if (!aggregates.has(key)) {
       aggregates.set(key, {
         key, movie_title: item.movie_title, poster_url: item.poster_url || '',
-        points: 0, memberIds: new Set(), firstPlaceCount: 0
+        points: 0, memberIds: new Set(), memberNames: [], firstPlaceCount: 0
       });
     }
     const film = aggregates.get(key);
@@ -92,12 +92,14 @@ function buildRankings(lists, items, members) {
     const list = lists.find(entry => entry.id === item.list_id);
     if (!list || film.memberIds.has(list.member_id)) return;
     film.memberIds.add(list.member_id);
+    const member = members.find(entry => entry.id === list.member_id);
+    if (member?.display_name) film.memberNames.push(member.display_name);
     film.points += 11 - position;
     if (position === 1) film.firstPlaceCount += 1;
   });
 
   return [...aggregates.values()]
-    .map(film => ({ ...film, memberCount: film.memberIds.size }))
+    .map(film => ({ ...film, memberCount: film.memberIds.size, memberNames: film.memberNames.sort((a, b) => a.localeCompare(b)) }))
     .sort((a, b) =>
       b.points - a.points ||
       b.memberCount - a.memberCount ||
@@ -119,13 +121,19 @@ export function CollectiveTop10() {
   );
 
   const filmDetails = (film, position) => (
-    <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[360px]">
+    <div className="mx-auto flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px]">
+      <span className="mb-3 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
+        style={{ background: accent, color: paper }}>{position}</span>
       {film ? poster(film, 'mx-auto block w-full aspect-[2/3] max-h-[520px] rounded-md shadow-sm') : (
         <div className="w-full aspect-[2/3] max-h-[520px] rounded-md flex items-center justify-center text-xs uppercase tracking-wider" style={{ background: '#EAE4D9', color: muted }}>Awaiting selection</div>
       )}
-      <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
-        style={{ background: accent, color: paper }}>{position}</span>
       <h3 title={film?.movie_title || ''} className="mt-4 w-full truncate text-center text-base sm:text-lg font-bold leading-snug">{film?.movie_title || 'To be determined'}</h3>
+      {film?.memberNames?.length > 0 && (
+        <p className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-1.5 text-center">
+          <span className="text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: muted }}>Ranked by</span>
+          <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: accent }}>{film.memberNames.join(' · ')}</span>
+        </p>
+      )}
     </div>
   );
 
