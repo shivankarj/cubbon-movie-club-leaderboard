@@ -367,7 +367,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
                 {members.map(m => {
                   const draft = drafts[m.id] || {};
                   return <div key={m.id} className="bg-white border rounded-lg p-3" style={{ borderColor: line }}>
-                    <div className="flex justify-between gap-2 mb-2"><strong className="text-sm">{m.display_name}</strong><span className="text-[10px]" style={{ color: m.has_account ? '#39734D' : muted }}>{m.has_account ? 'Account created' : 'No account'}</span></div>
+                    <div className="flex justify-between items-center gap-2 mb-2"><div><strong className="text-sm">{m.display_name}</strong><span className="block text-[10px]" style={{ color: m.has_account ? '#39734D' : muted }}>{m.has_account ? 'Account created' : 'No account'}</span></div><button type="button" disabled={busyMember === m.id} onClick={() => deleteMember(m)} className="text-xs underline disabled:opacity-40" style={{ color: accent }}>Delete member</button></div>
                     {m.has_account ? <p className="text-xs" style={{ color: muted }}>Username: {m.username}</p> : <div className="grid sm:grid-cols-2 gap-2">
                       <input placeholder="Username" value={draft.username || ''} onChange={e => setDrafts(p => ({ ...p, [m.id]: { ...p[m.id], username: e.target.value } }))} className="p-2 border rounded text-sm" style={{ borderColor: line }} />
                       <input type="password" placeholder="Temporary password (8+ characters)" value={draft.password || ''} onChange={e => setDrafts(p => ({ ...p, [m.id]: { ...p[m.id], password: e.target.value } }))} className="p-2 border rounded text-sm" style={{ borderColor: line }} />
