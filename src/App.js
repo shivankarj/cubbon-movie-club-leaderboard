@@ -1349,7 +1349,7 @@ export default function App() {
                 onClick={() => setPublicTab(current => current === 'activity' ? 'home' : 'activity')}
                 className="h-9 box-border inline-flex shrink-0 items-center justify-center gap-1.5 px-3 rounded-xl border border-[#D8D0C2]/70 bg-[#F4F0E7] text-[10px] leading-none font-bold tracking-[0.12em] uppercase text-[#252923] hover:text-[#B64D36] transition-colors"
               >
-                {publicTab === 'activity' ? '← HOME' : <span>LEADERBOARD</span><span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-base leading-none" role="img" aria-label="Trophy">🏆</span>}
+                {publicTab === 'activity' ? '← HOME' : <><span>LEADERBOARD</span><span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-base leading-none" role="img" aria-label="Trophy">🏆</span></>}
               </button>
               {isAuthenticated ? (
                 <>
