@@ -1374,7 +1374,7 @@ export default function App() {
                     setAuthError(false);
                     setCurrentPage('login');
                   }}
-                  className="h-8 inline-flex shrink-0 items-center justify-center text-[10px] font-bold tracking-widest uppercase text-[#B64D36] hover:text-[#B64D36] border border-[#D8D0C2]/60 bg-[#B64D36]/10 px-3.5 rounded-xl transition-all shadow-sm"
+                  className="h-8 inline-flex shrink-0 items-center justify-center text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#D8D0C2]/70 bg-[#F4F0E7] px-3 rounded-xl transition-all"
                 >
                   <span className="inline-flex items-center gap-1.5">ADMIN <span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span>
                 </button>
