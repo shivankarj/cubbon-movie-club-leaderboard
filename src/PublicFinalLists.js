@@ -139,18 +139,13 @@ export function CollectiveTop10() {
 
   return (
     <section className="overflow-hidden rounded-2xl border" style={{ borderColor: ink, background: paper, color: ink }}>
-      <div className="px-4 py-5 sm:px-6 sm:py-6" style={{ background: '#252923', color: paper }}>
-        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold uppercase leading-tight tracking-widest"
+      <div className="px-4 py-5 sm:px-6 sm:py-6 flex flex-col items-center text-center" style={{ background: '#252923', color: paper }}>
+        <h2 className="flex flex-col items-center font-bold uppercase leading-tight tracking-widest"
           style={{ fontFamily: "'Syncopate', sans-serif", color: '#F4F0E7' }}>
-          <span className="block">Cubbon Movie Club's</span>
-          <span className="block">Top 10 Films of 2026</span>
+          <span className="text-base sm:text-lg md:text-xl">Cubbon Movie Club</span>
+          <span className="mt-1 text-2xl sm:text-3xl md:text-4xl">Best of 2026</span>
         </h2>
-        <div className="mt-3 flex items-center gap-2.5">
-          <span className="inline-block h-[3px] w-8 shrink-0" style={{ background: accent }} />
-          <p className="text-[10px] sm:text-xs font-semibold uppercase leading-tight" style={{ color: paper }}>
-            Ranking the top 10 films of the year
-          </p>
-        </div>
+        <span className="mt-3 inline-block h-[3px] w-[76px] rounded-sm" style={{ background: accent }} />
       </div>
 
       <div className="p-4 sm:p-6">
