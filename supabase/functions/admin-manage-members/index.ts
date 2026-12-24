@@ -74,6 +74,32 @@ Deno.serve(async (req) => {
     });
   }
 
+  if (body.action === 'add_member') {
+    const displayName = String(body.display_name || '').trim();
+    if (!displayName || displayName.length > 80) return json({ error: 'Enter a member name of 1–80 characters.' }, 400);
+    const { data: existing } = await adminClient.from('club_members').select('id').ilike('display_name', displayName).maybeSingle();
+    if (existing) return json({ error: 'A member with that name already exists.' }, 409);
+    const { data: createdMember, error } = await adminClient.from('club_members')
+      .insert({ display_name: displayName, is_active: true }).select('id, display_name, username, is_active, auth_user_id').single();
+    if (error) return json({ error: error.message }, 400);
+    return json({ success: true, member: { id: createdMember.id, display_name: createdMember.display_name, username: createdMember.username, is_active: createdMember.is_active, has_account: false } });
+  }
+
+  if (body.action === 'delete_member') {
+    const memberId = String(body.member_id || '');
+    if (!memberId) return json({ error: 'Member ID is required.' }, 400);
+    const { data: member, error: memberError } = await adminClient.from('club_members')
+      .select('id, display_name, auth_user_id').eq('id', memberId).maybeSingle();
+    if (memberError || !member) return json({ error: 'That member was not found.' }, 404);
+    if (member.auth_user_id) {
+      const { error: authDeleteError } = await adminClient.auth.admin.deleteUser(member.auth_user_id);
+      if (authDeleteError) return json({ error: 'Could not remove the member login: ' + authDeleteError.message }, 400);
+    }
+    const { error } = await adminClient.from('club_members').delete().eq('id', memberId);
+    if (error) return json({ error: error.message }, 400);
+    return json({ success: true, deleted_member: member.display_name });
+  }
+
   if (body.action !== 'create') return json({ error: 'Unknown action.' }, 400);
 
   const memberId = String(body.member_id || '');
