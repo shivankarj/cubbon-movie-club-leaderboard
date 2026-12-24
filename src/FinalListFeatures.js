@@ -35,6 +35,10 @@ export default function FinalListFeatures({ onOpenAdmin }) {
   const [loadingMembers, setLoadingMembers] = useState(false);
   const [busyMember, setBusyMember] = useState('');
   const [adminOpen, setAdminOpen] = useState(false);
+  const [newMemberName, setNewMemberName] = useState('');
+  const [rankings, setRankings] = useState([]);
+  const [rankingDrafts, setRankingDrafts] = useState({});
+  const [loadingRankings, setLoadingRankings] = useState(false);
 
   const submissionOpen = Date.now() < new Date(deadline).getTime();
   const selectedLogIds = useMemo(() => new Set(items.map(x => x.source_log_id).filter(Boolean)), [items]);
@@ -210,8 +214,93 @@ export default function FinalListFeatures({ onOpenAdmin }) {
   }
 
   useEffect(() => {
-    if (isAdmin && adminOpen) loadMembers();
+    if (isAdmin && adminOpen) { loadMembers(); loadRankings(); }
   }, [isAdmin, adminOpen]);
+
+  async function adminCall(body) {
+    const { data, error: invokeError } = await supabase.functions.invoke('admin-manage-members', { body });
+    if (invokeError || data?.error) throw new Error(data?.error || invokeError.message);
+    return data;
+  }
+
+  async function addMember() {
+    const name = newMemberName.trim();
+    if (!name) { setError('Enter the new member’s name.'); return; }
+    setBusyMember('new'); setError(''); setNotice('');
+    try {
+      await adminCall({ action: 'add_member', display_name: name });
+      setNewMemberName(''); setNotice('Added ' + name + ' to the club.');
+      await loadMembers();
+    } catch (e) { setError(e.message); }
+    finally { setBusyMember(''); }
+  }
+
+  async function deleteMember(memberRow) {
+    if (!window.confirm('Delete ' + memberRow.display_name + '? This also deletes their Top 10 list and login account, but not their movie logs.')) return;
+    setBusyMember(memberRow.id); setError(''); setNotice('');
+    try {
+      await adminCall({ action: 'delete_member', member_id: memberRow.id });
+      setNotice('Deleted ' + memberRow.display_name + '.');
+      await Promise.all([loadMembers(), loadRankings()]);
+    } catch (e) { setError(e.message); }
+    finally { setBusyMember(''); }
+  }
+
+  async function loadRankings() {
+    setLoadingRankings(true);
+    const [{ data: listRows, error: listError }, { data: memberRows, error: memberError }] = await Promise.all([
+      supabase.from('top10_lists').select('id, member_id, is_published, submitted_at, updated_at').order('updated_at', { ascending: false }),
+      supabase.from('club_members').select('id, display_name')
+    ]);
+    if (listError || memberError) setError(listError?.message || memberError?.message || 'Could not load ranking lists.');
+    else {
+      const names = Object.fromEntries((memberRows || []).map(m => [m.id, m.display_name]));
+      const loaded = await Promise.all((listRows || []).map(async list => {
+        const { data: filmRows, error: filmError } = await supabase.from('top10_items').select('id, list_id, position, movie_title, imdb_url, imdb_id, poster_url').eq('list_id', list.id).order('position');
+        if (filmError) throw filmError;
+        return { ...list, member_name: names[list.member_id] || 'Member', films: filmRows || [] };
+      }));
+      setRankings(loaded);
+      setRankingDrafts(Object.fromEntries(loaded.map(list => [list.id, list.films.map(film => ({ ...film }))])));
+    }
+    setLoadingRankings(false);
+  }
+
+  function updateRankingFilm(listId, filmId, field, value) {
+    setRankingDrafts(prev => ({ ...prev, [listId]: (prev[listId] || []).map(film => film.id === filmId ? { ...film, [field]: value } : film) }));
+  }
+
+  async function saveRanking(list) {
+    const films = rankingDrafts[list.id] || [];
+    setBusyMember('list-' + list.id); setError(''); setNotice('');
+    try {
+      for (const film of films) {
+        const { error: updateError } = await supabase.from('top10_items').update({ movie_title: film.movie_title }).eq('id', film.id).eq('list_id', list.id);
+        if (updateError) throw updateError;
+      }
+      setNotice('Saved ' + list.member_name + '’s ranking list.');
+      await loadRankings();
+    } catch (e) { setError(e.message); }
+    finally { setBusyMember(''); }
+  }
+
+  async function removeRankingFilm(list, film) {
+    if (!window.confirm('Remove “' + film.movie_title + '” from ' + list.member_name + '’s list?')) return;
+    setBusyMember('list-' + list.id); setError('');
+    const { error: deleteError } = await supabase.from('top10_items').delete().eq('id', film.id).eq('list_id', list.id);
+    if (deleteError) setError(deleteError.message);
+    else { setNotice('Removed the film from ' + list.member_name + '’s list.'); await loadRankings(); }
+    setBusyMember('');
+  }
+
+  async function deleteRanking(list) {
+    if (!window.confirm('Delete the entire Top 10 list for ' + list.member_name + '? This cannot be undone.')) return;
+    setBusyMember('list-' + list.id); setError('');
+    const { error: deleteError } = await supabase.from('top10_lists').delete().eq('id', list.id);
+    if (deleteError) setError(deleteError.message);
+    else { setNotice('Deleted ' + list.member_name + '’s Top 10 list.'); await loadRankings(); }
+    setBusyMember('');
+  }
 
   async function createMemberAccount(memberRow) {
     const draft = drafts[memberRow.id] || {};
@@ -269,6 +358,10 @@ export default function FinalListFeatures({ onOpenAdmin }) {
                 <button type="button" onClick={loadMembers} className="text-xs underline">Refresh</button>
               </div>
               <p className="text-xs mb-3" style={{ color: muted }}>Create usernames and temporary passwords. No member email address is required.</p>
+              <div className="grid sm:grid-cols-[1fr_auto] gap-2 mb-4">
+                <input value={newMemberName} onChange={e => setNewMemberName(e.target.value)} placeholder="New member’s display name" className="min-w-0 p-2 border rounded text-sm bg-white" style={{ borderColor: line }} />
+                <button type="button" disabled={busyMember === 'new'} onClick={addMember} className="px-4 py-2 rounded text-xs font-bold text-white disabled:opacity-50" style={{ background: accent }}>{busyMember === 'new' ? 'Adding…' : 'Add member'}</button>
+              </div>
               {loadingMembers ? <p className="text-sm">Loading members…</p> : <div className="space-y-3">
                 {members.length === 0 && !loadingMembers ? <p className="text-sm py-3" style={{ color: muted }}>No members were returned. Check the error message below or refresh.</p> : null}
                 {members.map(m => {
@@ -283,6 +376,16 @@ export default function FinalListFeatures({ onOpenAdmin }) {
                   </div>;
                 })}
               </div>}
+              <div className="mt-5 pt-4 border-t" style={{ borderColor: line }}>
+                <div className="flex justify-between items-center gap-2 mb-3"><h3 className="font-bold">Top 10 ranking lists</h3><button type="button" onClick={loadRankings} className="text-xs underline">Refresh lists</button></div>
+                {loadingRankings ? <p className="text-sm">Loading ranking lists…</p> : rankings.length === 0 ? <p className="text-sm" style={{ color: muted }}>No submitted ranking lists yet.</p> : <div className="space-y-3">
+                  {rankings.map(list => <div key={list.id} className="bg-white border rounded-lg p-3" style={{ borderColor: line }}>
+                    <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><strong className="text-sm">{list.member_name}</strong><p className="text-[10px]" style={{ color: muted }}>{list.films.length} films · {list.is_published ? 'Published' : 'Draft'}</p></div><button type="button" disabled={busyMember === 'list-' + list.id} onClick={() => deleteRanking(list)} className="text-xs underline" style={{ color: accent }}>Delete entire list</button></div>
+                    <div className="space-y-2">{(rankingDrafts[list.id] || []).map((film, index) => <div key={film.id} className="flex items-center gap-2"><span className="w-5 text-xs font-bold" style={{ color: accent }}>{film.position || index + 1}.</span><input value={film.movie_title || ''} onChange={e => updateRankingFilm(list.id, film.id, 'movie_title', e.target.value)} className="min-w-0 flex-1 p-2 border rounded text-xs" style={{ borderColor: line }} /><button type="button" disabled={busyMember === 'list-' + list.id} onClick={() => removeRankingFilm(list, film)} className="px-2 text-sm" style={{ color: accent }}>×</button></div>)}</div>
+                    {list.films.length > 0 && <button type="button" disabled={busyMember === 'list-' + list.id} onClick={() => saveRanking(list)} className="mt-3 px-4 py-2 rounded text-xs font-bold text-white disabled:opacity-50" style={{ background: accent }}>{busyMember === 'list-' + list.id ? 'Saving…' : 'Save title edits'}</button>}
+                  </div>)}
+                </div>}
+              </div>
             </div>
           )}
 
