@@ -94,10 +94,18 @@ Deno.serve(async (req) => {
     if (!member.auth_user_id) return json({ error: 'This member does not have a login account.' }, 409);
     const { error: authDeleteError } = await adminClient.auth.admin.deleteUser(member.auth_user_id);
     if (authDeleteError) return json({ error: 'Could not remove the member login: ' + authDeleteError.message }, 400);
+
+    // Removing a login also removes that member's Top 10 submission and its films.
+    // The club_members row and historical movie logs are deliberately retained.
+    const { error: listDeleteError } = await adminClient.from('top10_lists').delete().eq('member_id', memberId);
+    if (listDeleteError) {
+      return json({ error: 'The login was removed, but the Top 10 list could not be deleted: ' + listDeleteError.message }, 500);
+    }
+
     const { error: updateError } = await adminClient.from('club_members')
       .update({ username: null, auth_user_id: null }).eq('id', memberId);
-    if (updateError) return json({ error: 'The login was removed, but the member record could not be updated: ' + updateError.message }, 500);
-    return json({ success: true, deleted_account_for: member.display_name });
+    if (updateError) return json({ error: 'The login and Top 10 list were removed, but the member record could not be updated: ' + updateError.message }, 500);
+    return json({ success: true, deleted_account_for: member.display_name, deleted_top10_list: true });
   }
 
   if (body.action === 'delete_member') {
