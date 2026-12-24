@@ -3,8 +3,8 @@ import authClient from './supabaseAuthClient';
 
 const supabase = authClient;
 const ink = '#252923', paper = '#F4F0E7', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
-// Final List member submissions remain open until 31 January 2027 at 11:59 pm IST.
-const deadlineFallback = '2027-01-31T23:59:59+05:30';
+// Final List member submissions remain open until 10 January 2027 at 11:59 pm IST.
+const deadlineFallback = '2027-01-10T23:59:59+05:30';
 
 function imdbIdFrom(value) {
   const match = String(value || '').match(/tt\d{7,10}/i);
@@ -164,8 +164,8 @@ export default function FinalListFeatures({ onOpenAdmin }) {
   }
 
   async function saveList() {
-    if (!member || !submissionOpen || items.length !== 10) {
-      setError(!submissionOpen ? 'The submission deadline has passed.' : 'Your list must contain exactly 10 films before it can be saved.');
+    if (!member || !submissionOpen || items.length < 1 || items.length > 10) {
+      setError(!submissionOpen ? 'The submission deadline has passed.' : 'Add at least one film before saving your list.');
       return;
     }
     setBusy(true); setError(''); setNotice('');
@@ -185,7 +185,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
       setListId(savedListId);
       setPublished(true);
       itemsTouched.current = false;
-      setNotice('Your Top 10 has been saved. You can edit and resave it until the deadline.');
+      setNotice('Your current list has been saved. You can add films and resave it until the deadline.');
       await loadMemberWorkspace(member.id);
     } catch (e) {
       setError(e.message || 'Could not save your Top 10.');
@@ -233,7 +233,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
     <section className="my-6 border rounded-2xl overflow-hidden" style={{ background: paper, borderColor: line, color: ink }}>
       <div className="grid grid-cols-[minmax(0,1fr)_104px] sm:grid-cols-[minmax(0,1fr)_160px]">
         <div className="flex items-center px-4 py-3 sm:px-6 sm:py-4">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold uppercase leading-tight tracking-tight" style={{ fontFamily: "'Syncopate', sans-serif" }}>Rank Your Top 10 Films.</h2>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold uppercase leading-tight tracking-tight" style={{ fontFamily: "'Syncopate', sans-serif" }}>Rank Your Top 10 Films</h2>
         </div>
         <div className="flex items-center justify-center p-2 sm:p-3" style={{ background: accent }}>
           <button type="button" onClick={() => setOpen(v => !v)} className="w-full px-2 sm:px-4 py-3 rounded-lg border text-xs sm:text-sm font-bold uppercase tracking-wider" style={{ borderColor: paper, color: paper }}>
@@ -289,7 +289,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
           {member && (
             <div className="pt-4">
               <div className="flex flex-wrap justify-between items-center gap-2">
-                <div><h3 className="font-bold">Build your list</h3><p className="text-xs" style={{ color: muted }}>{items.length} of 10 films selected. Change the order using the arrows.</p></div>
+                <div><h3 className="font-bold">Build your list</h3><p className="text-xs" style={{ color: muted }}>{items.length} of 10 films selected. Save any time, then keep editing until the deadline.</p></div>
                 <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: submissionOpen ? '#39734D' : accent }}>{submissionOpen ? published ? 'Saved · editable' : 'Draft' : 'Submissions closed'}</span>
               </div>
               {busy && <p className="text-xs py-2" style={{ color: muted }}>Loading or saving…</p>}
@@ -326,7 +326,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
                 </>
               )}
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button type="button" disabled={!submissionOpen || items.length !== 10 || busy} onClick={saveList} className="px-5 py-3 rounded-lg text-xs font-bold uppercase tracking-wider text-white disabled:opacity-40" style={{ background: accent }}>Save Top 10</button>
+                <button type="button" disabled={!submissionOpen || items.length < 1 || busy} onClick={saveList} className="px-5 py-3 rounded-lg text-xs font-bold uppercase tracking-wider text-white disabled:opacity-40" style={{ background: accent }}>Save current list</button>
                 <span className="text-xs" style={{ color: muted }}>{submissionOpen ? 'You can revise your list until the deadline.' : 'The deadline has passed. Your saved list is locked.'}</span>
               </div>
             </div>
