@@ -4,6 +4,26 @@ import authClient from './supabaseAuthClient';
 const supabase = authClient;
 const ink = '#252923', paper = '#F4F0E7', memberPaper = '#F0EBE1', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
 
+function EmptyPosterPlaceholder({ className = '' }) {
+  return (
+    <div className={className + ' relative flex items-center justify-center overflow-hidden rounded-md'}
+      aria-label="Unfilled Top 10 position"
+      style={{ background: '#E4DED3', border: '1px solid #D8D0C2' }}>
+      <svg viewBox="0 0 120 120" aria-hidden="true"
+        className="h-[42%] w-[42%] max-h-28 max-w-28"
+        style={{ color: '#B9AE9D', opacity: 0.72 }}>
+        <circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" strokeWidth="7" />
+        <circle cx="60" cy="60" r="13" fill="none" stroke="currentColor" strokeWidth="7" />
+        {[0, 60, 120, 180, 240, 300].map(angle => (
+          <g key={angle} transform={`rotate(${angle} 60 60)`}>
+            <circle cx="60" cy="31" r="7" fill="none" stroke="currentColor" strokeWidth="5" />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 function usePublishedFinalLists(channelSuffix) {
   const [lists, setLists] = useState([]);
   const [items, setItems] = useState([]);
@@ -125,7 +145,7 @@ export function CollectiveTop10() {
       <span className="mb-[18px] inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
         style={{ background: accent, color: paper }}>{position}</span>
       {film ? poster(film, 'mx-auto block w-full aspect-[2/3] max-h-[520px] rounded-md shadow-sm') : (
-        <div className="w-full aspect-[2/3] max-h-[520px] rounded-md flex items-center justify-center text-xs uppercase tracking-wider" style={{ background: '#EAE4D9', color: muted }}>Awaiting selection</div>
+        <EmptyPosterPlaceholder className="w-full aspect-[2/3] max-h-[520px]" />
       )}
       <h3 title={film?.movie_title || ''} className="mt-4 w-full truncate text-center text-base sm:text-lg font-bold leading-snug">{film?.movie_title || 'To be determined'}</h3>
       {film?.memberNames?.length > 0 && (
@@ -224,7 +244,7 @@ export default function PublicFinalLists() {
                       return (
                         <div key={item?.id || 'empty-' + index} className="min-w-0 text-center">
                           {item ? poster(item, 'mx-auto w-full max-w-[250px] aspect-[2/3] rounded-md') : (
-                            <div className="mx-auto w-full max-w-[250px] aspect-[2/3] rounded-md flex items-center justify-center text-[10px] uppercase tracking-wider" style={{ background: '#E4DED3', color: muted }}>Awaiting selection</div>
+                            <EmptyPosterPlaceholder className="mx-auto w-full max-w-[250px] aspect-[2/3]" />
                           )}
                           <div className="mt-2 flex min-w-0 items-center justify-center gap-2">
                             <span className="shrink-0 text-base md:text-lg font-black leading-none tabular-nums" style={{ color: accent }}>{index + 1}</span>
