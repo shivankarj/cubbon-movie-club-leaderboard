@@ -122,7 +122,7 @@ export function CollectiveTop10() {
 
   const filmDetails = (film, position) => (
     <div className="mx-auto flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px]">
-      <span className="mb-3 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
+      <span className="mb-2 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
         style={{ background: accent, color: paper }}>{position}</span>
       {film ? poster(film, 'mx-auto block w-full aspect-[2/3] max-h-[520px] rounded-md shadow-sm') : (
         <div className="w-full aspect-[2/3] max-h-[520px] rounded-md flex items-center justify-center text-xs uppercase tracking-wider" style={{ background: '#EAE4D9', color: muted }}>Awaiting selection</div>
@@ -139,8 +139,8 @@ export function CollectiveTop10() {
 
   return (
     <section className="overflow-hidden rounded-2xl border" style={{ borderColor: ink, background: paper, color: ink }}>
-      <div className="p-5 sm:p-7" style={{ background: '#252923', color: paper }}>
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase leading-none tracking-widest flex flex-col gap-1"
+      <div className="px-4 py-5 sm:px-6 sm:py-6">
+        <h2 className="flex flex-col items-center gap-1 text-center text-2xl sm:text-3xl md:text-4xl font-bold uppercase leading-none tracking-widest"
           style={{ fontFamily: "'Syncopate', sans-serif" }}>
           <span style={{ color: '#B64D36' }}>The Final List</span>
           <span style={{ color: '#F4F0E7' }}>2026</span>
@@ -152,13 +152,13 @@ export function CollectiveTop10() {
         {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line }}>{error}</p>}
         {!loading && !error && (
           <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-y-10">
+            <div className="grid grid-cols-1 gap-y-4">
               {Array.from({ length: 10 }, (_, index) => {
                 const film = rankings[index];
                 const position = index + 1;
                 return (
                   <article key={film ? film.key : 'pending-' + position}
-                    className="flex min-w-0 justify-center border-b pb-8" style={{ borderColor: line }}>
+                    className="flex min-w-0 justify-center border-b pb-4" style={{ borderColor: line }}>
                     {filmDetails(film, position)}
                   </article>
                 );
