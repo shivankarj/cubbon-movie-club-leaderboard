@@ -349,9 +349,9 @@ export default function App() {
       // Set Halloween Page Title
       document.title = 'Cubbon Movie Club | The Final List 2026';
 
-      // Mystery Month detective favicon
-      const detectiveSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="82">🕵️‍♂️</text></svg>`;
-      const faviconUrl = `data:image/svg+xml,${encodeURIComponent(detectiveSvg)}`;
+      // The Final List clapperboard favicon
+      const clapperboardSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-size="82">🎬</text></svg>`;
+      const faviconUrl = `data:image/svg+xml,${encodeURIComponent(clapperboardSvg)}`;
 
       const icons = document.querySelectorAll("link[rel*='icon']");
       if (icons.length > 0) {
@@ -1338,7 +1338,7 @@ export default function App() {
           </div>
 
           <div className="w-12 h-12 rounded-xl bg-[#F4F0E7] border border-[#D8D0C2]/70 flex items-center justify-center p-2">
-            <span className="text-3xl leading-none" role="img" aria-label="Detective">🕵️</span>
+            <span className="text-3xl leading-none" role="img" aria-label="Clapperboard">🎬</span>
           </div>
         </div>
 
@@ -1349,7 +1349,7 @@ export default function App() {
                 onClick={() => setPublicTab(current => current === 'activity' ? 'home' : 'activity')}
                 className="h-8 inline-flex shrink-0 items-center justify-center text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#D8D0C2]/70 bg-[#F4F0E7] px-3 rounded-xl transition-all"
               >
-                {publicTab === 'activity' ? '← HOME' : 'LEADERBOARD'}
+                {publicTab === 'activity' ? '← HOME' : <span className="inline-flex items-center gap-1.5">LEADERBOARD <span className="text-base leading-none" role="img" aria-label="Trophy">🏆</span></span>}
               </button>
               {isAuthenticated ? (
                 <>
