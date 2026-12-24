@@ -78,15 +78,15 @@ export default function FinalListFeatures({ onOpenAdmin }) {
       if (memberError || !memberRow) { setError(memberError?.message || 'Could not load your member profile.'); return; }
       setMember(memberRow);
       setError('');
-      await loadMemberWorkspace(memberId, alive);
+      await loadMemberWorkspace(memberId, memberRow.display_name, alive);
     })();
     return () => { alive = false; };
   }, [session]);
 
-  async function loadMemberWorkspace(memberId, alive = true) {
+  async function loadMemberWorkspace(memberId, memberName, alive = true) {
     setBusy(true);
     const [{ data: logs, error: logsError }, { data: list, error: listError }] = await Promise.all([
-      supabase.from('movie_logs_december').select('*').order('created_at', { ascending: true }),
+      supabase.from('movie_logs_december').select('*').eq('name', memberName).order('created_at', { ascending: true }),
       supabase.from('top10_lists').select('id, is_published').eq('member_id', memberId).maybeSingle()
     ]);
     if (!alive) return;
@@ -190,7 +190,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
       setPublished(true);
       itemsTouched.current = false;
       setNotice('Your current list has been saved. You can add films and resave it until the deadline.');
-      await loadMemberWorkspace(member.id);
+      await loadMemberWorkspace(member.id, member.display_name);
     } catch (e) {
       setError(e.message || 'Could not save your Top 10.');
     } finally {
