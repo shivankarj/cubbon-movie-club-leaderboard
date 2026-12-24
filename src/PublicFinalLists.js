@@ -6,19 +6,28 @@ const ink = '#252923', paper = '#F4F0E7', memberPaper = '#F0EBE1', muted = '#777
 
 function EmptyPosterPlaceholder({ className = '' }) {
   return (
-    <div className={className + ' relative flex items-center justify-center overflow-hidden rounded-md'}
+    <div className={className + ' relative flex items-center justify-center overflow-hidden rounded-xl'}
       aria-label="Unfilled Top 10 position"
-      style={{ background: '#E4DED3', border: '1px solid #D8D0C2' }}>
-      <svg viewBox="0 0 120 120" aria-hidden="true"
-        className="h-[42%] w-[42%] max-h-28 max-w-28"
-        style={{ color: '#B9AE9D', opacity: 0.72 }}>
-        <circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" strokeWidth="7" />
-        <circle cx="60" cy="60" r="13" fill="none" stroke="currentColor" strokeWidth="7" />
-        {[0, 60, 120, 180, 240, 300].map(angle => (
-          <g key={angle} transform={`rotate(${angle} 60 60)`}>
-            <circle cx="60" cy="31" r="7" fill="none" stroke="currentColor" strokeWidth="5" />
-          </g>
-        ))}
+      style={{
+        background: 'radial-gradient(ellipse at 50% 48%, #FFF5E5 0%, #F8EBD8 58%, #F1E2CD 100%)',
+        border: '2px solid #D8C4A8',
+        boxShadow: 'inset 0 1px 3px rgba(120, 91, 58, 0.08)'
+      }}>
+      <svg viewBox="0 0 320 260" aria-hidden="true"
+        className="w-[76%] max-w-[340px]"
+        style={{ color: '#C9B99F', opacity: 0.48 }}>
+        <g transform="rotate(-24 145 120)">
+          <circle cx="139" cy="111" r="83" fill="none" stroke="currentColor" strokeWidth="9" />
+          <circle cx="139" cy="111" r="13" fill="currentColor" opacity="0.85" />
+          {[0, 72, 144, 216, 288].map(angle => (
+            <ellipse key={angle} cx="139" cy="59" rx="20" ry="27"
+              fill="currentColor" transform={`rotate(${angle} 139 111)`} />
+          ))}
+        </g>
+        <path d="M205 170 C232 177 257 182 290 174 L290 213 C257 204 235 207 207 196 Z"
+          fill="currentColor" opacity="0.82" />
+        <path d="M213 181 C239 187 263 190 286 184 M211 194 C239 200 263 202 287 196"
+          fill="none" stroke="#F8EBD8" strokeWidth="4" strokeDasharray="8 7" opacity="0.9" />
       </svg>
     </div>
   );
