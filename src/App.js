@@ -273,6 +273,19 @@ const MoviePoster = ({ src, title, className, style }) => {
 };
 
 export default function App() {
+  const [bannerImage] = useState(() => {
+    const bannerImages = [
+      '/banners/banner-01.jpg',
+      '/banners/banner-02.jpg',
+      '/banners/banner-03.jpg',
+      '/banners/banner-04.jpg',
+      '/banners/banner-05.jpg',
+      '/banners/banner-06.jpg',
+      '/banners/banner-07.jpg',
+    ];
+    return bannerImages[Math.floor(Math.random() * bannerImages.length)];
+  });
+
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -1408,10 +1421,13 @@ export default function App() {
           <div className="space-y-6">
             <div className="mb-0 overflow-hidden border border-[#D8D0C2]/70 bg-[#252923]">
               <img
-                src="/mystery-month-banner.jpg"
+                src={bannerImage}
                 alt="Cubbon Movie Club's Best of 2026"
                 className="block w-full max-h-64 object-cover"
-                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = '/mystery-month-banner.jpg';
+                }}
               />
             </div>
             {publicTab === 'home' && (
