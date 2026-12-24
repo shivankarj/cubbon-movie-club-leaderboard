@@ -1339,8 +1339,8 @@ export default function App() {
       )}
 
       {/* FINAL LIST HEADER & NAVBAR */}
-      <header className="max-w-4xl mx-auto px-4 pt-5 sm:pt-8 flex items-center justify-between gap-3 border-b-2 border-black pb-4 sm:pb-6">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+      <header className="max-w-4xl mx-auto px-4 pt-5 sm:pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-black pb-4 sm:pb-6">
+        <div className="flex w-full min-w-0 items-center justify-between sm:justify-start gap-2 sm:gap-4">
           <div
             className="flex flex-col text-sm font-bold tracking-widest leading-tight uppercase select-none"
             style={{ fontFamily: "'Syncopate', sans-serif" }}
@@ -1355,7 +1355,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3 ml-auto">
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-start sm:justify-end gap-2 sm:gap-3 sm:ml-auto">
           {currentPage === 'public' ? (
             <div className="flex items-center gap-2">
               <button
