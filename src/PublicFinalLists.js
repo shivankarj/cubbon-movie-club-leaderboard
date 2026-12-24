@@ -144,7 +144,7 @@ export function CollectiveTop10() {
         {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line }}>{error}</p>}
         {!loading && !error && (
           <div className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-10">
+            <div className="grid grid-cols-1 gap-y-10">
               {Array.from({ length: 10 }, (_, index) => {
                 const film = rankings[index];
                 const position = index + 1;
