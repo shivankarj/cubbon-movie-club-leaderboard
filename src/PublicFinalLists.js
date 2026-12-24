@@ -118,11 +118,14 @@ export function CollectiveTop10() {
       style={{ background: '#D8D0C2', color: muted }}>{film.movie_title}</div>
   );
 
-  const filmDetails = (film, position, featured = false) => (
-    <div className={(featured ? 'mt-4' : 'mt-2') + ' flex min-w-0 flex-col items-center gap-2 text-center'}>
-      <span className={(featured ? 'h-10 min-w-10 text-lg sm:h-12 sm:min-w-12 sm:text-xl' : 'h-7 min-w-7 text-xs sm:h-8 sm:min-w-8 sm:text-sm') + ' inline-flex shrink-0 items-center justify-center rounded-lg px-2 font-black leading-none tabular-nums'}
+  const filmDetails = (film, position) => (
+    <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[360px]">
+      {film ? poster(film, 'mx-auto block w-full aspect-[2/3] max-h-[520px] rounded-md shadow-sm') : (
+        <div className="w-full aspect-[2/3] max-h-[520px] rounded-md flex items-center justify-center text-xs uppercase tracking-wider" style={{ background: '#EAE4D9', color: muted }}>Awaiting selection</div>
+      )}
+      <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
         style={{ background: accent, color: paper }}>{position}</span>
-      <h3 title={film.movie_title} className={(featured ? 'text-base sm:text-lg' : 'text-xs sm:text-sm') + ' w-full min-w-0 truncate text-center font-bold leading-snug'}>{film.movie_title}</h3>
+      <h3 title={film?.movie_title || ''} className="mt-4 w-full truncate text-center text-base sm:text-lg font-bold leading-snug">{film?.movie_title || 'To be determined'}</h3>
     </div>
   );
 
@@ -141,32 +144,18 @@ export function CollectiveTop10() {
         {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line }}>{error}</p>}
         {!loading && !error && (
           <div className="space-y-5">
-            {Array.from({ length: 10 }, (_, index) => {
-              const film = rankings[index];
-              const position = index + 1;
-              if (position === 1) {
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-10">
+              {Array.from({ length: 10 }, (_, index) => {
+                const film = rankings[index];
+                const position = index + 1;
                 return (
-                  <article key={film.key} className="pb-6 border-b" style={{ borderColor: line }}>
-                    {film ? poster(film, 'mx-auto block w-full max-w-[300px] sm:max-w-[360px] max-h-[520px] rounded-md shadow-sm') : (
-                      <div className="mx-auto w-full max-w-[300px] sm:max-w-[360px] aspect-[2/3] rounded-md flex items-center justify-center text-xs uppercase tracking-wider" style={{ background: '#EAE4D9', color: muted }}>Awaiting selection</div>
-                    )}
-                    {film ? filmDetails(film, 1, true) : <p className="mt-4 text-center text-lg font-bold" style={{ color: muted }}>To be determined</p>}
+                  <article key={film ? film.key : 'pending-' + position}
+                    className="flex min-w-0 justify-center border-b pb-8" style={{ borderColor: line }}>
+                    {filmDetails(film, position)}
                   </article>
                 );
-              }
-              return (
-                <article key={film ? film.key : 'pending-' + position}
-                  className="flex min-w-0 items-center gap-4 border-b pb-4" style={{ borderColor: line }}>
-                  <span className="w-8 shrink-0 text-center text-xl font-black tabular-nums" style={{ color: accent }}>{position}</span>
-                  {film ? poster(film, 'w-[100px] sm:w-[140px] aspect-[2/3] shrink-0 rounded-md') : (
-                    <div className="w-[100px] sm:w-[140px] aspect-[2/3] shrink-0 rounded-md flex items-center justify-center text-[10px] uppercase tracking-wider text-center p-2" style={{ background: '#EAE4D9', color: muted }}>Awaiting selection</div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <h3 title={film?.movie_title || ''} className="text-base sm:text-xl font-bold leading-snug">{film?.movie_title || 'To be determined'}</h3>
-                  </div>
-                </article>
-              );
-            })}
+              })}
+            </div>
           </div>
         )}
       </div>
@@ -201,9 +190,6 @@ export default function PublicFinalLists() {
 
   return (
     <section className="space-y-6" style={{ color: ink }}>
-      <div className="border-b pb-3" style={{ borderColor: ink }}>
-        <h2 className="text-xl md:text-2xl font-black uppercase tracking-[-.03em]" style={{ fontFamily: "'Syncopate', sans-serif" }}>RANKING LEADERBOARD</h2>
-      </div>
       {loading && <p className="py-8 text-center text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Loading submitted lists…</p>}
       {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line, background: memberPaper }}>{error}</p>}
       {!loading && !error && recentLists.length === 0 && (
@@ -222,7 +208,7 @@ export default function PublicFinalLists() {
             return (
               <article key={list.id} className="overflow-hidden rounded-xl border" style={{ borderColor: line, background: paper }}>
                 <div className="p-4 md:p-6">
-                  <h3 className="mb-4 text-xl md:text-2xl font-black">{displayName}’s Top 10 Films of 2026</h3>
+                  <h3 className="mb-6 text-center text-lg md:text-2xl font-extrabold uppercase tracking-widest" style={{ fontFamily: "'Syncopate', sans-serif" }}>{displayName.toUpperCase()}'S TOP 10</h3>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:gap-x-8 md:gap-y-8">
                     {Array.from({ length: 10 }, (_, index) => {
                       const item = rankedItems.find(entry => Number(entry.position) === index + 1);
