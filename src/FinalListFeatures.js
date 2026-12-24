@@ -236,11 +236,11 @@ export default function FinalListFeatures({ onOpenAdmin }) {
   }
 
   async function deleteMemberAccount(memberRow) {
-    if (!window.confirm('Remove the login for ' + memberRow.display_name + '? Their original member profile, movie logs and Top 10 list will be preserved.')) return;
+    if (!window.confirm('Remove the login for ' + memberRow.display_name + '? Their original member profile and movie history will be preserved, but their Top 10 list will be deleted.')) return;
     setBusyMember(memberRow.id); setError(''); setNotice('');
     try {
       await adminCall({ action: 'delete_account', member_id: memberRow.id });
-      setNotice('Removed the login for ' + memberRow.display_name + '. Their member profile and movie history remain.');
+      setNotice('Removed the login and Top 10 list for ' + memberRow.display_name + '. Their member profile and movie history remain.');
       await loadMembers();
     } catch (e) { setError(e.message); }
     finally { setBusyMember(''); }
