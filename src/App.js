@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import FinalListFeatures from './FinalListFeatures';
 import FinalListHero from './FinalListHero';
-import PublicFinalLists, { CollectiveTop10 } from './PublicFinalLists';
+import { CollectiveTop10 } from './PublicFinalLists';
 import authClient from './supabaseAuthClient';
 
 // Browser polyfill so browser runtimes never throw on process.env
@@ -1464,14 +1463,8 @@ export default function App() {
       <main className="max-w-7xl mx-auto px-4 py-5 md:px-8 md:py-8">
         {currentPage === 'public' && (
           <div className="space-y-6">
-            <FinalListHero onLogMovie={() => setPublicTab('activity')} onPickTop10={() => { const target = document.getElementById('rank-your-top10'); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
-            {publicTab === 'home' && (
-              <div className="space-y-8">
-                <CollectiveTop10 />
-                <FinalListFeatures />
-                <PublicFinalLists />
-              </div>
-            )}
+            <FinalListHero />
+            {publicTab === 'home' && <CollectiveTop10 />}
 
             {publicTab === 'activity' && (
               <div className="space-y-8">
