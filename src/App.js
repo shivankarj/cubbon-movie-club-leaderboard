@@ -445,6 +445,16 @@ export default function App() {
     }
   }
 
+  const fetchWithTimeout = async (url, timeoutMs = 8000) => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetchWithTimeout(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
+
   const fetchWatchProviders = async (imdbId, directTmdbId = null, fallbackTitle = '') => {
     const envTmdb = getEnvVar('VITE_TMDB_KEY', 'REACT_APP_TMDB_API_KEY', '');
     const tmdbApiKeys = [
@@ -461,7 +471,7 @@ export default function App() {
         // 1. Resolve TMDb ID via IMDb ID
         if (!resolvedTmdbId && imdbId) {
           try {
-            const findRes = await fetch(
+            const findRes = await fetchWithTimeout(
               `https://api.themoviedb.org/3/find/${imdbId}?api_key=${tmdbApiKey}&external_source=imdb_id`
             );
             if (findRes.ok) {
@@ -477,7 +487,7 @@ export default function App() {
         // 2. Fallback lookup via Movie Title
         if (!resolvedTmdbId && fallbackTitle) {
           try {
-            const searchRes = await fetch(
+            const searchRes = await fetchWithTimeout(
               `https://api.themoviedb.org/3/search/movie?api_key=${tmdbApiKey}&query=${encodeURIComponent(
                 fallbackTitle
               )}&include_adult=true`
@@ -494,7 +504,7 @@ export default function App() {
 
         if (!resolvedTmdbId) continue;
 
-        const providerRes = await fetch(
+        const providerRes = await fetchWithTimeout(
           `https://api.themoviedb.org/3/movie/${resolvedTmdbId}/watch/providers?api_key=${tmdbApiKey}`
         );
         if (!providerRes.ok) continue;
@@ -600,7 +610,7 @@ export default function App() {
       // 1. TMDb /find via IMDb ID
       if (detectedImdbId && tmdbApiKey) {
         try {
-          const findRes = await fetch(
+          const findRes = await fetchWithTimeout(
             `https://api.themoviedb.org/3/find/${detectedImdbId}?api_key=${tmdbApiKey}&external_source=imdb_id`
           );
           const findData = await findRes.json();
@@ -625,7 +635,7 @@ export default function App() {
       // 2. TMDb search fallback by title
       if (!movieFound && title && tmdbApiKey) {
         try {
-          const searchRes = await fetch(
+          const searchRes = await fetchWithTimeout(
             `https://api.themoviedb.org/3/search/movie?api_key=${tmdbApiKey}&query=${encodeURIComponent(
               title
             )}&include_adult=true`
@@ -653,7 +663,7 @@ export default function App() {
       // 3. TMDb detailed credits & details
       if (tmdbMovieId && tmdbApiKey) {
         try {
-          const detailsRes = await fetch(
+          const detailsRes = await fetchWithTimeout(
             `https://api.themoviedb.org/3/movie/${tmdbMovieId}?api_key=${tmdbApiKey}&append_to_response=credits`
           );
           const detailsData = await detailsRes.json();
@@ -687,7 +697,7 @@ export default function App() {
             ? `https://www.omdbapi.com/?apikey=${k}&i=${detectedImdbId}&plot=short`
             : `https://www.omdbapi.com/?apikey=${k}&t=${encodeURIComponent(title)}&plot=short`;
 
-          const res = await fetch(omdbUrl);
+          const res = await fetchWithTimeout(omdbUrl);
           const data = await res.json();
 
           if (data && data.Response === 'True') {
@@ -736,10 +746,8 @@ export default function App() {
         ? `https://www.imdb.com/title/${detectedImdbId}`
         : rawLink || `https://www.imdb.com/find/?q=${encodeURIComponent(title)}`;
 
-      // Fetch streaming providers immediately for preview
-      const providers = await fetchWatchProviders(detectedImdbId, tmdbMovieId, title);
-      setScannedWatchProviders(providers);
-
+      // Show the movie metadata and points immediately. Streaming providers are
+      // optional enrichment and must never keep the Fetch & Points button waiting.
       setScannedMovieData({
         title,
         year,
@@ -763,6 +771,14 @@ export default function App() {
 
       const totalBonusCount = (isClassic ? 1 : 0) + (isInd ? 1 : 0) + (isFor ? 1 : 0) + (isUnder ? 1 : 0);
       showToast(`🎯 Loaded "${title}" (${year}) — ${1 + totalBonusCount * 2} Points!`, 'success');
+
+      setIsScanning(false);
+      fetchWatchProviders(detectedImdbId, tmdbMovieId, title)
+        .then(setScannedWatchProviders)
+        .catch((providerErr) => {
+          console.warn('Streaming provider lookup skipped:', providerErr);
+          setScannedWatchProviders([]);
+        });
     } catch (err) {
       console.error('Scan error:', err);
       showToast('Failed to fetch movie metadata.', 'error');
