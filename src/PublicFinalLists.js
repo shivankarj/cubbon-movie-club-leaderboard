@@ -6,29 +6,32 @@ const ink = '#252923', paper = '#F4F0E7', memberPaper = '#F0EBE1', muted = '#777
 
 function EmptyPosterPlaceholder({ className = '' }) {
   return (
-    <div className={className + ' relative flex items-center justify-center overflow-hidden rounded-xl'}
-      aria-label="Unfilled Top 10 position"
+    <div className={className + ' relative overflow-hidden rounded-xl'}
+      role="img" aria-label="Film reel placeholder"
       style={{
-        background: '#F8F1E5',
-        border: '2px solid #D8C4A8',
-        boxShadow: 'inset 0 0 18px rgba(190, 164, 126,  0.08)'
+        background: 'linear-gradient(145deg, #FBF2E4 0%, #F6E9D5 52%, #FBF1E2 100%)',
+        border: '2px solid #D1BFA2',
+        boxShadow: 'inset 0 0 10px rgba(154, 126, 88, 0.08)'
       }}>
-      <svg viewBox="0 0 320 260" aria-hidden="true"
-        className="w-[76%] max-w-[340px]"
-        style={{ color: '#CDBFA7', opacity: 0.52 }}>
-        <g transform="rotate(23 142 120)">
-          <ellipse cx="139" cy="111" rx="80" ry="83" fill="none" stroke="currentColor" strokeWidth="8" />
-          <ellipse cx="139" cy="111" rx="72" ry="75" fill="none" stroke="currentColor" strokeWidth="3" />
-          <circle cx="139" cy="111" r="12" fill="currentColor" />
-          {[0, 72, 144, 216, 288].map(angle => (
-            <ellipse key={angle} cx="139" cy="65" rx="18" ry="25"
-              fill="currentColor" transform={`rotate(${angle} 139 111)`} />
-          ))}
+      <svg viewBox="0 0 412 611" aria-hidden="true"
+        className="absolute inset-0 h-full w-full"
+        preserveAspectRatio="none">
+        <g opacity="0.68" fill="none" stroke="#B9A789">
+          <path d="M204 320 C248 335 282 315 365 323 L365 424 C296 399 258 424 211 411"
+            strokeWidth="8" />
+          <path d="M207 338 C257 350 300 332 361 343 M211 391 C264 405 308 381 363 393"
+            strokeWidth="4" strokeDasharray="12 12" />
         </g>
-        <path d="M203 166 C225 164 250 154 282 161 C287 174 288 193 283 207 C253 194 230 201 207 211 C211 195 210 179 203 166 Z"
-          fill="currentColor" />
-        <path d="M211 177 C236 175 258 168 280 175 M211 193 C237 190 260 183 282 190"
-          fill="none" stroke="#F8F1E5" strokeWidth="4" strokeDasharray="8 7" />
+        <g transform="rotate(25 188 292)" fill="#B9A789" opacity="0.7">
+          <ellipse cx="188" cy="292" rx="130" ry="139" fill="none" stroke="#B9A789" strokeWidth="9"/>
+          <ellipse cx="188" cy="292" rx="119" ry="128" fill="none" stroke="#B9A789" strokeWidth="4"/>
+          <circle cx="188" cy="292" r="14"/>
+          <ellipse cx="188" cy="220" rx="31" ry="43"/>
+          <ellipse cx="256" cy="270" rx="31" ry="43" transform="rotate(72 256 270)"/>
+          <ellipse cx="230" cy="359" rx="31" ry="43" transform="rotate(144 230 359)"/>
+          <ellipse cx="146" cy="359" rx="31" ry="43" transform="rotate(216 146 359)"/>
+          <ellipse cx="120" cy="270" rx="31" ry="43" transform="rotate(288 120 270)"/>
+        </g>
       </svg>
     </div>
   );
@@ -157,7 +160,7 @@ export function CollectiveTop10() {
       )}
       <span className="mt-3 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
         style={{ background: accent, color: paper }}>{position}</span>
-      <h3 title={film?.movie_title || ''} className="mt-3 w-full truncate text-center text-base sm:text-lg font-bold leading-snug">{film?.movie_title || 'To be determined'}</h3>
+      <h3 title={film?.movie_title || ''} className="mt-3 w-full truncate text-center text-base sm:text-lg font-bold leading-snug">{film?.movie_title || 'TBD'}</h3>
       {film?.memberNames?.length > 0 && (
         <p className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-1.5 text-center">
           <span className="text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: muted }}>Ranked by</span>
@@ -258,7 +261,7 @@ export default function PublicFinalLists() {
                           )}
                           <span className="mt-2 inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-base font-black leading-none tabular-nums shadow-sm"
                             style={{ background: accent, color: paper }}>{index + 1}</span>
-                          <div title={item?.movie_title || ''} className="mt-2 truncate text-center text-xs md:text-sm font-semibold leading-snug">{item?.movie_title || 'To be determined'}</div>
+                          <div title={item?.movie_title || ''} className="mt-2 truncate text-center text-xs md:text-sm font-semibold leading-snug">{item?.movie_title || 'TBD'}</div>
                         </div>
                       );
                     })}
