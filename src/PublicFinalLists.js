@@ -7,7 +7,7 @@ const ink = '#252923', paper = '#F4F0E7', memberPaper = '#F0EBE1', muted = '#777
 function EmptyPosterPlaceholder({ className = '' }) {
   return (
     <div className={className + ' relative overflow-hidden rounded-xl'}
-      role="img" aria-label="Film reel placeholder"
+      role="img" aria-label="Clapperboard placeholder"
       style={{
         background: 'linear-gradient(145deg, #FBF2E4 0%, #F6E9D5 52%, #FBF1E2 100%)',
         border: '2px solid #D1BFA2',
@@ -15,22 +15,17 @@ function EmptyPosterPlaceholder({ className = '' }) {
       }}>
       <svg viewBox="0 0 412 611" aria-hidden="true"
         className="absolute inset-0 h-full w-full"
-        preserveAspectRatio="none">
-        <g opacity="0.68" fill="none" stroke="#B9A789">
-          <path d="M204 320 C248 335 282 315 365 323 L365 424 C296 399 258 424 211 411"
-            strokeWidth="8" />
-          <path d="M207 338 C257 350 300 332 361 343 M211 391 C264 405 308 381 363 393"
-            strokeWidth="4" strokeDasharray="12 12" />
-        </g>
-        <g transform="rotate(25 188 292)" fill="#B9A789" opacity="0.7">
-          <ellipse cx="188" cy="292" rx="130" ry="139" fill="none" stroke="#B9A789" strokeWidth="9"/>
-          <ellipse cx="188" cy="292" rx="119" ry="128" fill="none" stroke="#B9A789" strokeWidth="4"/>
-          <circle cx="188" cy="292" r="14"/>
-          <ellipse cx="188" cy="220" rx="31" ry="43"/>
-          <ellipse cx="256" cy="270" rx="31" ry="43" transform="rotate(72 256 270)"/>
-          <ellipse cx="230" cy="359" rx="31" ry="43" transform="rotate(144 230 359)"/>
-          <ellipse cx="146" cy="359" rx="31" ry="43" transform="rotate(216 146 359)"/>
-          <ellipse cx="120" cy="270" rx="31" ry="43" transform="rotate(288 120 270)"/>
+        preserveAspectRatio="xMidYMid meet">
+        <g transform="translate(53 198)" fill="#A88F70" opacity="0.78">
+          <rect x="0" y="67" width="306" height="178" rx="13" />
+          <path d="M13 67 L284 0 Q299 -4 304 11 L318 60 L43 127 Z" />
+          <path d="M19 67 L67 55 L104 91 L56 103 Z" fill="#F6E9D5"/>
+          <path d="M105 46 L153 34 L190 70 L142 82 Z" fill="#F6E9D5"/>
+          <path d="M191 25 L239 13 L276 49 L228 61 Z" fill="#F6E9D5"/>
+          <circle cx="25" cy="93" r="7" fill="#F6E9D5"/>
+          <circle cx="25" cy="135" r="7" fill="#F6E9D5"/>
+          <path d="M35 163 H269 M35 211 H269" fill="none" stroke="#F6E9D5" strokeWidth="7" strokeLinecap="round"/>
+          <path d="M154 211 V239" fill="none" stroke="#F6E9D5" strokeWidth="7" strokeLinecap="round"/>
         </g>
       </svg>
     </div>
