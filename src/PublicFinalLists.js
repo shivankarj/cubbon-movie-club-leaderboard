@@ -149,9 +149,9 @@ export function CollectiveTop10() {
   );
 
   const filmDetails = (film, position) => (
-    <div className="cmc-collective-film mx-auto flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px]">
-      {film ? poster(film, 'mx-auto block w-full aspect-[2/3] max-h-[520px] rounded-md shadow-sm') : (
-        <EmptyPosterPlaceholder className="w-full aspect-[2/3] max-h-[520px]" />
+    <div className="cmc-collective-film mx-auto flex w-full max-w-[560px] flex-col items-center">
+      {film ? poster(film, 'mx-auto block w-full aspect-[2/3] rounded-md shadow-sm') : (
+        <EmptyPosterPlaceholder className="w-full aspect-[2/3]" />
       )}
       <span className="mt-3 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
         style={{ background: accent, color: paper }}>{position}</span>
@@ -167,27 +167,19 @@ export function CollectiveTop10() {
 
   return (
     <section className="cmc-collective-panel overflow-hidden rounded-2xl border" style={{ borderColor: ink, background: paper, color: ink }}>
-      <div className="px-4 py-5 sm:px-6 sm:py-6 flex flex-col items-center text-center" style={{ background: '#19382f', color: paper }}>
-        <h2 className="flex flex-col items-center font-bold uppercase leading-tight tracking-widest"
-          style={{ fontFamily: "'Syncopate', sans-serif", color: '#F4F0E7' }}>
-          <span className="text-base sm:text-lg md:text-xl">Cubbon Movie Club</span>
-          <span className="mt-1 text-2xl sm:text-3xl md:text-4xl">Best of 2026</span>
-        </h2>
-        <span className="mt-3 inline-block h-[3px] w-[76px] rounded-sm" style={{ background: accent }} />
-      </div>
-
       <div className="p-4 sm:p-6">
         {loading && <p className="py-6 text-center text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Calculating the club ranking…</p>}
         {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line }}>{error}</p>}
         {!loading && !error && (
           <div className="space-y-5">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-8">
+            <div className="cmc-collective-ranking-list flex flex-col items-center gap-6">
               {Array.from({ length: 10 }, (_, index) => {
                 const film = rankings[index];
                 const position = index + 1;
                 return (
                   <article key={film ? film.key : 'pending-' + position}
-                    className="flex min-w-0 justify-center px-1 py-2" style={{ borderColor: line }}>
+                    className="cmc-collective-ranking-card w-full max-w-[640px] rounded-xl border p-3 sm:p-5"
+                    style={{ borderColor: line, background: memberPaper }}>
                     {filmDetails(film, position)}
                   </article>
                 );
