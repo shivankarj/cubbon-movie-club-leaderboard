@@ -1330,7 +1330,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen font-sans antialiased ${currentPage === 'public' ? 'bg-white text-[#171717]' : 'text-[#252923]'}`}
+      className={`min-h-screen font-sans antialiased ${currentPage === 'public' ? 'bg-white text-[#171717] cmc-public' : 'text-[#252923]'}`}
       style={currentPage === 'public' ? { backgroundColor: '#ffffff' } : {
         backgroundColor: '#F4F0E7',
         backgroundImage: `
