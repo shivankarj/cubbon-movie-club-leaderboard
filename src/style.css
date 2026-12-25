@@ -4,9 +4,8 @@ p {
     Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 
-
-/* The Final List: public-facing visual refresh.
-   Intentionally changes presentation only. Layout, content and interactions stay intact. */
+/* The Final List: warm film-annual styling.
+   Presentation only: preserve the existing layout, content and interactions. */
 .cmc-public {
   --cmc-paper: #f5efe4;
   --cmc-paper-deep: #eee3d2;
@@ -62,21 +61,35 @@ p {
 }
 
 .cmc-public main section[class*="rounded"],
+.cmc-public main article[class*="rounded"],
 .cmc-public main div[class*="rounded-2xl"][class*="border"],
 .cmc-public main div[class*="rounded-xl"][class*="border"] {
   border-color: var(--cmc-line) !important;
-  box-shadow: 0 5px 18px rgba(61, 43, 29, .055) !important;
+  box-shadow: 0 5px 18px rgba(61, 43, 29, .07) !important;
+}
+
+/* Member Top 10 panels: make the existing poster grid feel like a printed annual. */
+.cmc-public main article[class*="rounded-xl"] {
+  background: rgba(250, 246, 238, .88) !important;
+  border: 1px solid var(--cmc-line) !important;
+  box-shadow: 0 7px 22px rgba(61, 43, 29, .07) !important;
+}
+
+.cmc-public main article h3 {
+  color: var(--cmc-ink) !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  letter-spacing: .035em !important;
+}
+
+.cmc-public main article img {
+  border: 1px solid rgba(166, 139, 107, .42);
+  box-shadow: 0 3px 10px rgba(61, 43, 29, .12);
 }
 
 .cmc-public main button[class*="rounded-xl"],
 .cmc-public main button[class*="rounded-lg"] {
   border-radius: 7px !important;
   box-shadow: none;
-}
-
-.cmc-public main button[class*="bg-\\[\\#B64D36\\]"],
-.cmc-public main button[class*="bg-\\[\\#252923\\]"] {
-  box-shadow: none !important;
 }
 
 .cmc-public main [class*="text-[#B64D36]"] {
@@ -88,10 +101,6 @@ p {
   border-color: var(--cmc-line) !important;
 }
 
-.cmc-public main img {
-  border-color: var(--cmc-line);
-}
-
 .cmc-public main select,
 .cmc-public main input,
 .cmc-public main textarea {
@@ -101,12 +110,12 @@ p {
   color: var(--cmc-ink) !important;
 }
 
-.cmc-public main .text-\\[\\#252923\\] {
-  color: var(--cmc-ink);
-}
-
 @media (max-width: 640px) {
   .cmc-public main {
     padding-top: 1rem;
+  }
+
+  .cmc-public main article[class*="rounded-xl"] {
+    box-shadow: 0 4px 14px rgba(61, 43, 29, .06) !important;
   }
 }
