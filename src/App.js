@@ -1339,42 +1339,38 @@ export default function App() {
       )}
 
       {/* FINAL LIST HEADER & NAVBAR */}
-      <header className="max-w-4xl mx-auto px-4 pt-5 sm:pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-black pb-4 sm:pb-6">
-        <div className="flex w-full min-w-0 items-center justify-between sm:justify-start gap-2 sm:gap-4">
+      <header className="max-w-4xl mx-auto px-4 pt-4 sm:pt-8 flex flex-row items-center justify-between gap-2 sm:gap-4 border-b-2 border-black pb-4 sm:pb-6">
+        <div className="flex min-w-0 shrink-0 items-center">
           <div
-            className="flex flex-col text-sm font-bold tracking-widest leading-tight uppercase select-none"
+            className="flex flex-col text-[11px] sm:text-sm font-bold tracking-[0.12em] sm:tracking-widest leading-tight uppercase select-none"
             style={{ fontFamily: "'Syncopate', sans-serif" }}
           >
             <span className="text-[#252923]">CUBBON</span>
             <span className="text-[#B64D36]">MOVIE</span>
             <span className="text-[#252923]">CLUB</span>
           </div>
-
-          <div className="w-12 h-12 rounded-xl bg-[#F4F0E7] border border-[#D8D0C2]/70 flex items-center justify-center p-2">
-            <span className="text-3xl leading-none" role="img" aria-label="Clapperboard">🎬</span>
-          </div>
         </div>
 
-        <div className="flex w-full min-w-0 flex-wrap items-center justify-start sm:justify-end gap-2 sm:gap-3 sm:ml-auto">
+        <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-3">
           {currentPage === 'public' ? (
-            <div className="flex items-center gap-2">
+            <>
               <button
                 onClick={() => setPublicTab(current => current === 'activity' ? 'home' : 'activity')}
-                className="h-9 box-border inline-flex shrink-0 items-center justify-center gap-1.5 px-3 rounded-xl border border-[#D8D0C2]/70 bg-[#F4F0E7] text-[10px] leading-none font-bold tracking-[0.12em] uppercase text-[#252923] hover:text-[#B64D36] transition-colors"
+                className="h-9 sm:h-11 box-border inline-flex min-w-0 shrink items-center justify-center gap-1 px-2 sm:px-4 rounded-xl border border-[#D8D0C2]/70 bg-[#252923] text-[8px] sm:text-[10px] leading-none font-bold tracking-[0.06em] sm:tracking-[0.12em] uppercase text-[#F4F0E7] hover:bg-[#394035] transition-colors"
               >
-                {publicTab === 'activity' ? '← HOME' : <><span>LEADERBOARD</span><span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-base leading-none" role="img" aria-label="Trophy">🏆</span></>}
+                {publicTab === 'activity' ? '← HOME' : <><span>LEADERBOARD</span><span className="inline-flex shrink-0 items-center justify-center text-sm sm:text-base leading-none" role="img" aria-label="Trophy">🏆</span></>}
               </button>
               {isAuthenticated ? (
                 <>
                   <button
                     onClick={() => setCurrentPage('admin')}
-                    className="text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#B64D36] bg-[#B64D36]/20 px-3 py-1.5 rounded-xl transition-all shadow-sm"
+                    className="h-9 sm:h-11 inline-flex shrink items-center justify-center gap-1 px-2 sm:px-4 rounded-xl border border-[#D8D0C2]/70 bg-[#F4F0E7] text-[8px] sm:text-[10px] font-bold tracking-[0.06em] sm:tracking-widest uppercase text-[#252923] hover:text-[#B64D36] transition-all"
                   >
-                    <span className="inline-flex items-center gap-1.5">PANEL <span className="text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span></span>
+                    <span>PANEL</span><span className="text-sm sm:text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span>
                   </button>
                   <button
                     onClick={handleAdminLogout}
-                    className="text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#D8D0C2]/70 bg-[#B64D36]/10 px-2.5 py-1.5 rounded-xl transition-all"
+                    className="hidden sm:inline-flex text-[10px] font-bold tracking-widest uppercase text-[#252923] hover:text-[#B64D36] border border-[#D8D0C2]/70 bg-[#B64D36]/10 px-2.5 py-1.5 rounded-xl transition-all"
                     title="Lock Admin Portal"
                   >
                     🔒 LOGOUT
@@ -1387,18 +1383,18 @@ export default function App() {
                     setAuthError(false);
                     setCurrentPage('login');
                   }}
-                  className="h-9 box-border inline-flex shrink-0 items-center justify-center gap-1.5 px-3 rounded-xl border border-[#D8D0C2]/70 bg-[#F4F0E7] text-[10px] leading-none font-bold tracking-[0.12em] uppercase text-[#252923] hover:text-[#B64D36] transition-colors"
+                  className="h-9 sm:h-11 box-border inline-flex min-w-0 shrink items-center justify-center gap-1 px-2 sm:px-4 rounded-xl border border-[#D8D0C2]/70 bg-[#F4F0E7] text-[8px] sm:text-[10px] leading-none font-bold tracking-[0.06em] sm:tracking-[0.12em] uppercase text-[#252923] hover:text-[#B64D36] transition-colors"
                 >
-                  <span>ADMIN</span><span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span>
+                  <span>ADMIN</span><span className="inline-flex shrink-0 items-center justify-center text-sm sm:text-base leading-none" role="img" aria-label="Magnifying glass">🔍</span>
                 </button>
               )}
-            </div>
+            </>
           ) : (
             <div className="flex items-center gap-2">
               {isAuthenticated && (
                 <button
                   onClick={handleAdminLogout}
-                  className="text-[10px] font-bold tracking-widest uppercase text-[#252923]/80 hover:text-rose-400 border border-[#D8D0C2]/70 bg-[#B64D36]/10 px-2.5 py-1.5 rounded-xl transition-all"
+                  className="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase text-[#252923]/80 hover:text-rose-400 border border-[#D8D0C2]/70 bg-[#B64D36]/10 px-2 py-1.5 rounded-xl transition-all"
                   title="Lock Admin Portal"
                 >
                   🔒 LOGOUT
@@ -1406,14 +1402,14 @@ export default function App() {
               )}
               <button
                 onClick={() => setCurrentPage('public')}
-                className="text-xs font-bold tracking-wider uppercase text-[#252923] hover:text-[#B64D36]"
+                className="text-[10px] sm:text-xs font-bold tracking-wider uppercase text-[#252923] hover:text-[#B64D36]"
               >
                 ← Back
               </button>
             </div>
           )}
         </div>
-      </header>
+      </header>eader>
 
       {/* MAIN CONTAINER */}
       <main className="max-w-4xl mx-auto p-4 md:p-8">
