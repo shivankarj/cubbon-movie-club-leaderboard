@@ -330,7 +330,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
   }
 
   return (
-    <section className="my-6 border rounded-2xl overflow-hidden" style={{ background: paper, borderColor: line, color: ink }}>
+    <section id="rank-your-top10" className="my-6 border rounded-2xl overflow-hidden" style={{ background: paper, borderColor: line, color: ink }}>
       <div className="grid grid-cols-[minmax(0,1fr)_104px] sm:grid-cols-[minmax(0,1fr)_160px]">
         <div className="flex items-center px-4 py-3 sm:px-6 sm:py-4">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold uppercase leading-tight tracking-tight" style={{ fontFamily: "'Syncopate', sans-serif" }}>Rank Your Top 10 Films</h2>
