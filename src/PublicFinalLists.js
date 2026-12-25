@@ -181,13 +181,13 @@ export function CollectiveTop10() {
         {error && <p role="alert" className="rounded-lg border p-3 text-sm" style={{ borderColor: line }}>{error}</p>}
         {!loading && !error && (
           <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-8">
               {Array.from({ length: 10 }, (_, index) => {
                 const film = rankings[index];
                 const position = index + 1;
                 return (
                   <article key={film ? film.key : 'pending-' + position}
-                    className="flex min-w-0 justify-center border-b pb-4" style={{ borderColor: line }}>
+                    className="flex min-w-0 justify-center px-1 py-2" style={{ borderColor: line }}>
                     {filmDetails(film, position)}
                   </article>
                 );
@@ -246,7 +246,7 @@ export default function PublicFinalLists() {
               <article key={list.id} className="cmc-member-list-card overflow-hidden rounded-xl border" style={{ borderColor: line, background: paper }}>
                 <div className="p-4 md:p-6">
                   <h3 className="mb-6 text-center text-lg md:text-2xl font-extrabold uppercase tracking-widest" style={{ fontFamily: "'Syncopate', sans-serif" }}>{displayName.toUpperCase()}'S TOP 10</h3>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:gap-x-8 md:gap-y-8">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-8">
                     {Array.from({ length: 10 }, (_, index) => {
                       const item = rankedItems.find(entry => Number(entry.position) === index + 1);
                       return (
