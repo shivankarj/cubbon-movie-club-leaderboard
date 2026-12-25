@@ -445,11 +445,11 @@ export default function App() {
     }
   }
 
-  const fetchWithTimeout = async (url, timeoutMs = 8000) => {
+  const fetchWithTimeout = async (url, timeoutMs = 15000) => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      return await fetchWithTimeout(url, { signal: controller.signal });
+      return await fetch(url, { signal: controller.signal });
     } finally {
       clearTimeout(timeoutId);
     }
