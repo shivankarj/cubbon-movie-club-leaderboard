@@ -310,6 +310,8 @@ export default function App() {
   const [isScanning, setIsScanning] = useState(false);
   const [scannedMovieData, setScannedMovieData] = useState(null);
   const [scannedWatchProviders, setScannedWatchProviders] = useState([]);
+  const [providerLookupStatus, setProviderLookupStatus] = useState('idle');
+  const [providerLookupMessage, setProviderLookupMessage] = useState('');
   const [customProviderText, setCustomProviderText] = useState('');
 
   // Stackable Halloween Bonus States
@@ -456,108 +458,134 @@ export default function App() {
   };
 
   const fetchWatchProviders = async (imdbId, directTmdbId = null, fallbackTitle = '') => {
-    const envTmdb = getEnvVar('VITE_TMDB_KEY', 'REACT_APP_TMDB_API_KEY', '');
-    const tmdbApiKeys = [
-      envTmdb,
-      'd209b55bbce79b008d3e218204b47833',
-      '8265bd1679663a7ea12ac168da84d2e8',
-      '3fd2be6f0c70a2a598f084ddfb75487c',
-    ].filter(Boolean);
+    const tmdbApiKey = getEnvVar('VITE_TMDB_KEY', 'REACT_APP_TMDB_API_KEY', '');
 
-    for (const tmdbApiKey of tmdbApiKeys) {
-      try {
-        let resolvedTmdbId = directTmdbId;
+    setProviderLookupStatus('loading');
+    setProviderLookupMessage('Checking TMDb availability for India…');
 
-        // 1. Resolve TMDb ID via IMDb ID
-        if (!resolvedTmdbId && imdbId) {
-          try {
-            const findRes = await fetchWithTimeout(
-              `https://api.themoviedb.org/3/find/${imdbId}?api_key=${tmdbApiKey}&external_source=imdb_id`
-            );
-            if (findRes.ok) {
-              const findData = await findRes.json();
-              const match = findData.movie_results?.[0] || findData.tv_results?.[0];
-              if (match?.id) resolvedTmdbId = match.id;
-            }
-          } catch (findErr) {
-            console.warn('TMDb ID resolution error:', findErr);
-          }
-        }
-
-        // 2. Fallback lookup via Movie Title
-        if (!resolvedTmdbId && fallbackTitle) {
-          try {
-            const searchRes = await fetchWithTimeout(
-              `https://api.themoviedb.org/3/search/movie?api_key=${tmdbApiKey}&query=${encodeURIComponent(
-                fallbackTitle
-              )}&include_adult=true`
-            );
-            if (searchRes.ok) {
-              const searchData = await searchRes.json();
-              const results = searchData.results || [];
-              if (results.length > 0) resolvedTmdbId = results[0].id;
-            }
-          } catch (searchErr) {
-            console.warn('TMDb title search fallback error:', searchErr);
-          }
-        }
-
-        if (!resolvedTmdbId) continue;
-
-        const providerRes = await fetchWithTimeout(
-          `https://api.themoviedb.org/3/movie/${resolvedTmdbId}/watch/providers?api_key=${tmdbApiKey}`
-        );
-        if (!providerRes.ok) continue;
-
-        const providerData = await providerRes.json();
-        const resultsIN = providerData.results?.IN;
-        if (!resultsIN) continue;
-
-        // Combine flatrate, free/ad, and rental storefronts
-        const rawProviders = [
-          ...(resultsIN.flatrate || []),
-          ...(resultsIN.free || []),
-          ...(resultsIN.ads || []),
-          ...(resultsIN.rent || []),
-          ...(resultsIN.buy || []),
-        ];
-
-        const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w92';
-        const providerList = [];
-        const seenNames = new Set();
-
-        for (const item of rawProviders) {
-          const rawName = (item.provider_name || '').trim();
-          const lowerName = rawName.toLowerCase();
-
-          // Standardize display names
-          let displayName = rawName;
-          if (lowerName === 'amazon video' || lowerName.includes('amazon prime')) displayName = 'Prime';
-          if (lowerName.includes('apple tv')) displayName = 'Apple TV';
-
-          const matchesIndianWhitelist = INDIAN_ALLOWED_PLATFORMS.some((allowed) => {
-            const a = allowed.toLowerCase().trim();
-            return lowerName.includes(a) || a.includes(lowerName);
-          });
-
-          if (matchesIndianWhitelist && !seenNames.has(displayName)) {
-            seenNames.add(displayName);
-            providerList.push(
-              JSON.stringify({
-                name: displayName,
-                logo: item.logo_path ? `${TMDB_IMAGE_BASE}${item.logo_path}` : null,
-              })
-            );
-          }
-        }
-
-        if (providerList.length > 0) return providerList;
-      } catch (err) {
-        console.warn('TMDb provider attempt failed, checking next key:', err);
-      }
+    if (!tmdbApiKey) {
+      const message = 'TMDb API key is missing from this deployment. Add REACT_APP_TMDB_API_KEY in Vercel and redeploy.';
+      console.error(message);
+      setProviderLookupStatus('error');
+      setProviderLookupMessage(message);
+      return [];
     }
 
-    return [];
+    try {
+      let resolvedTmdbId = directTmdbId;
+
+      // Resolve the TMDb movie ID only when the metadata lookup did not provide one.
+      if (!resolvedTmdbId && imdbId) {
+        const findRes = await fetchWithTimeout(
+          `https://api.themoviedb.org/3/find/${imdbId}?api_key=${tmdbApiKey}&external_source=imdb_id`
+        );
+        if (!findRes.ok) {
+          const errorBody = await findRes.text();
+          throw new Error(`TMDb ID lookup failed (HTTP ${findRes.status}): ${errorBody.slice(0, 180)}`);
+        }
+        const findData = await findRes.json();
+        const match = findData.movie_results?.[0];
+        if (match?.id) resolvedTmdbId = match.id;
+      }
+
+      // Fall back to a title search only if IMDb matching did not find a movie.
+      if (!resolvedTmdbId && fallbackTitle) {
+        const searchRes = await fetchWithTimeout(
+          `https://api.themoviedb.org/3/search/movie?api_key=${tmdbApiKey}&query=${encodeURIComponent(fallbackTitle)}&include_adult=true`
+        );
+        if (!searchRes.ok) {
+          const errorBody = await searchRes.text();
+          throw new Error(`TMDb title search failed (HTTP ${searchRes.status}): ${errorBody.slice(0, 180)}`);
+        }
+        const searchData = await searchRes.json();
+        const results = searchData.results || [];
+        if (results.length > 0) resolvedTmdbId = results[0].id;
+      }
+
+      if (!resolvedTmdbId) {
+        const message = 'TMDb could not match this film to a movie record, so streaming availability could not be checked.';
+        console.info(message);
+        setProviderLookupStatus('empty');
+        setProviderLookupMessage(message);
+        return [];
+      }
+
+      const providerRes = await fetchWithTimeout(
+        `https://api.themoviedb.org/3/movie/${resolvedTmdbId}/watch/providers?api_key=${tmdbApiKey}`
+      );
+      if (!providerRes.ok) {
+        const errorBody = await providerRes.text();
+        throw new Error(`TMDb watch-provider request failed (HTTP ${providerRes.status}): ${errorBody.slice(0, 180)}`);
+      }
+
+      const providerData = await providerRes.json();
+      const resultsIN = providerData.results?.IN;
+
+      if (!resultsIN) {
+        const message = 'TMDb has no India-specific streaming availability listed for this film.';
+        console.info(message, { tmdbMovieId: resolvedTmdbId, availableRegions: Object.keys(providerData.results || {}) });
+        setProviderLookupStatus('empty');
+        setProviderLookupMessage(message);
+        return [];
+      }
+
+      // Include streaming, free/ad-supported, rental and purchase services.
+      const rawProviders = [
+        ...(resultsIN.flatrate || []),
+        ...(resultsIN.free || []),
+        ...(resultsIN.ads || []),
+        ...(resultsIN.rent || []),
+        ...(resultsIN.buy || []),
+      ];
+
+      const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w92';
+      const providerList = [];
+      const seenNames = new Set();
+
+      for (const item of rawProviders) {
+        const rawName = (item.provider_name || '').trim();
+        const lowerName = rawName.toLowerCase();
+        let displayName = rawName;
+        if (lowerName === 'amazon video' || lowerName.includes('amazon prime')) displayName = 'Prime';
+        if (lowerName.includes('apple tv')) displayName = 'Apple TV';
+
+        const matchesIndianWhitelist = INDIAN_ALLOWED_PLATFORMS.some((allowed) => {
+          const allowedName = allowed.toLowerCase().trim();
+          return lowerName.includes(allowedName) || allowedName.includes(lowerName);
+        });
+
+        if (matchesIndianWhitelist && !seenNames.has(displayName)) {
+          seenNames.add(displayName);
+          providerList.push(JSON.stringify({
+            name: displayName,
+            logo: item.logo_path ? `${TMDB_IMAGE_BASE}${item.logo_path}` : null,
+          }));
+        }
+      }
+
+      if (providerList.length > 0) {
+        setProviderLookupStatus('success');
+        setProviderLookupMessage(`Found ${providerList.length} India streaming option${providerList.length === 1 ? '' : 's'}.`);
+        console.info('TMDb streaming providers found:', { tmdbMovieId: resolvedTmdbId, providerCount: providerList.length });
+        return providerList;
+      }
+
+      const message = rawProviders.length > 0
+        ? 'TMDb returned India providers, but none matched the app’s supported-platform list. You can add a service manually.'
+        : 'TMDb returned no streaming, rental or purchase options for India.';
+      console.info(message, { tmdbMovieId: resolvedTmdbId, providerCount: rawProviders.length });
+      setProviderLookupStatus('empty');
+      setProviderLookupMessage(message);
+      return [];
+    } catch (err) {
+      const message = err.name === 'AbortError'
+        ? 'TMDb streaming lookup timed out. You can add a service manually.'
+        : `TMDb streaming lookup failed: ${err.message}`;
+      console.error('TMDb streaming provider lookup failed:', err);
+      setProviderLookupStatus('error');
+      setProviderLookupMessage(message);
+      return [];
+    }
   };
 
   const handleScanMetadata = async () => {
@@ -573,6 +601,8 @@ export default function App() {
       setIsScanning(true);
       setScannedMovieData(null);
       setScannedWatchProviders([]);
+      setProviderLookupStatus('idle');
+      setProviderLookupMessage('');
       setBonusClassic(false);
       setBonusIndian(false);
       setBonusForeign(false);
@@ -580,7 +610,7 @@ export default function App() {
       setBonusTheatre(false);
 
       const envTmdb = getEnvVar('VITE_TMDB_KEY', 'REACT_APP_TMDB_API_KEY', '');
-      const tmdbApiKey = envTmdb || 'd209b55bbce79b008d3e218204b47833';
+      const tmdbApiKey = envTmdb;
 
       const envOmdb = getEnvVar('VITE_OMDB_KEY', 'REACT_APP_OMDB_API_KEY', '');
       const omdbKeys = [envOmdb, 'b6003d8a', '4f458a6f', 'b8a531b7'].filter(Boolean);
@@ -776,8 +806,10 @@ export default function App() {
       fetchWatchProviders(detectedImdbId, tmdbMovieId, title)
         .then(setScannedWatchProviders)
         .catch((providerErr) => {
-          console.warn('Streaming provider lookup skipped:', providerErr);
+          console.error('Unexpected streaming provider lookup error:', providerErr);
           setScannedWatchProviders([]);
+          setProviderLookupStatus('error');
+          setProviderLookupMessage(`Streaming lookup failed unexpectedly: ${providerErr.message}`);
         });
     } catch (err) {
       console.error('Scan error:', err);
@@ -1976,10 +2008,13 @@ export default function App() {
 
                   <div className="p-3.5 bg-[#F4F0E7] border border-[#D8D0C2]/60 rounded-xl space-y-3">
                     {/* Active Selected Badges */}
+                    {providerLookupStatus === 'loading' && (
+                      <p className="text-[11px] text-[#252923]/70">{providerLookupMessage}</p>
+                    )}
                     <div className="flex flex-wrap items-center gap-1.5 min-h-[28px]">
                       {scannedWatchProviders.length === 0 ? (
                         <span className="text-xs text-[#252923]/70 italic">
-                          No streaming platform attached. Tap any service below or type to add:
+                          {providerLookupMessage || 'No streaming platform attached yet. Tap any service below or type to add:'}
                         </span>
                       ) : (
                         scannedWatchProviders.map((item, idx) => {
