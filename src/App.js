@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import FinalListFeatures from './FinalListFeatures';
+import FinalListHero from './FinalListHero';
 import PublicFinalLists, { CollectiveTop10 } from './PublicFinalLists';
 import authClient from './supabaseAuthClient';
 
@@ -1387,7 +1388,7 @@ export default function App() {
       )}
 
       {/* FINAL LIST HEADER & NAVBAR */}
-      <header className="max-w-4xl mx-auto px-4 pt-4 sm:pt-8 flex flex-row items-center justify-between gap-2 sm:gap-4 border-b-2 border-black pb-4 sm:pb-6">
+      <header className="max-w-7xl mx-auto px-4 pt-4 sm:pt-7 flex flex-row items-center justify-between gap-2 sm:gap-4 border-b-2 border-black pb-4 sm:pb-6">
         <div className="flex min-w-0 shrink-0 items-center">
           <div
             className="flex flex-col text-[11px] sm:text-sm font-bold tracking-[0.12em] sm:tracking-widest leading-tight uppercase select-none"
@@ -1460,20 +1461,10 @@ export default function App() {
       </header>
 
       {/* MAIN CONTAINER */}
-      <main className="max-w-4xl mx-auto p-4 md:p-8">
+      <main className="max-w-7xl mx-auto px-4 py-5 md:px-8 md:py-8">
         {currentPage === 'public' && (
           <div className="space-y-6">
-            <div className="mb-0 overflow-hidden border border-[#D8D0C2]/70 bg-[#252923]">
-              <img
-                src={bannerImage}
-                alt="Cubbon Movie Club's Best of 2026"
-                className="block w-full max-h-64 object-cover"
-                onError={(event) => {
-                  event.currentTarget.onerror = null;
-                  event.currentTarget.src = '/mystery-month-banner.jpg';
-                }}
-              />
-            </div>
+            <FinalListHero onLogMovie={() => setPublicTab('activity')} onPickTop10={() => { const target = document.getElementById('rank-your-top10'); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
             {publicTab === 'home' && (
               <div className="space-y-8">
                 <CollectiveTop10 />
