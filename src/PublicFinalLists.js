@@ -149,7 +149,7 @@ export function CollectiveTop10() {
   );
 
   const filmDetails = (film, position) => (
-    <div className="mx-auto flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px]">
+    <div className="cmc-collective-film mx-auto flex w-full max-w-[300px] flex-col items-center sm:max-w-[360px]">
       {film ? poster(film, 'mx-auto block w-full aspect-[2/3] max-h-[520px] rounded-md shadow-sm') : (
         <EmptyPosterPlaceholder className="w-full aspect-[2/3] max-h-[520px]" />
       )}
@@ -166,8 +166,8 @@ export function CollectiveTop10() {
   );
 
   return (
-    <section className="overflow-hidden rounded-2xl border" style={{ borderColor: ink, background: paper, color: ink }}>
-      <div className="px-4 py-5 sm:px-6 sm:py-6 flex flex-col items-center text-center" style={{ background: '#252923', color: paper }}>
+    <section className="cmc-collective-panel overflow-hidden rounded-2xl border" style={{ borderColor: ink, background: paper, color: ink }}>
+      <div className="px-4 py-5 sm:px-6 sm:py-6 flex flex-col items-center text-center" style={{ background: '#19382f', color: paper }}>
         <h2 className="flex flex-col items-center font-bold uppercase leading-tight tracking-widest"
           style={{ fontFamily: "'Syncopate', sans-serif", color: '#F4F0E7' }}>
           <span className="text-base sm:text-lg md:text-xl">Cubbon Movie Club</span>
@@ -243,7 +243,7 @@ export default function PublicFinalLists() {
             const rankedItems = [...memberItems].sort((a, b) => a.position - b.position);
             const displayName = member?.display_name || 'Club member';
             return (
-              <article key={list.id} className="overflow-hidden rounded-xl border" style={{ borderColor: line, background: paper }}>
+              <article key={list.id} className="cmc-member-list-card overflow-hidden rounded-xl border" style={{ borderColor: line, background: paper }}>
                 <div className="p-4 md:p-6">
                   <h3 className="mb-6 text-center text-lg md:text-2xl font-extrabold uppercase tracking-widest" style={{ fontFamily: "'Syncopate', sans-serif" }}>{displayName.toUpperCase()}'S TOP 10</h3>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:gap-x-8 md:gap-y-8">
