@@ -1409,7 +1409,7 @@ export default function App() {
             </div>
           )}
         </div>
-      </header>eader>
+      </header>
 
       {/* MAIN CONTAINER */}
       <main className="max-w-4xl mx-auto p-4 md:p-8">
