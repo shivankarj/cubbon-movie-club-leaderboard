@@ -337,8 +337,6 @@ export default function FinalListFeatures({ onOpenAdmin }) {
           <span className="cmc-rank-callout-underline" aria-hidden="true" />
         </div>
         <button type="button" onClick={() => setOpen(v => !v)} className="cmc-open-list-button">
-          <span className="cmc-open-list-icon" aria-hidden="true">🎬</span>
-          <span className="cmc-open-list-divider" aria-hidden="true" />
           <span>{open ? 'Close' : session ? 'Open my list' : 'Login'}</span>
         </button>
       </div>
