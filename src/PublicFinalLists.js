@@ -6,11 +6,28 @@ const ink = '#252923', paper = '#F4F0E7', memberPaper = '#F0EBE1', muted = '#777
 
 function EmptyPosterPlaceholder({ className = '' }) {
   return (
-    <div className={className + ' cmc-empty-poster'} role="img" aria-label="Clapperboard and play symbol placeholder">
-      <span className="cmc-empty-clapper" aria-hidden="true">
-        <span className="cmc-empty-clapper-top" />
-        <span className="cmc-empty-clapper-play" />
-      </span>
+    <div className={className + ' relative overflow-hidden rounded-xl'}
+      role="img" aria-label="Clapperboard placeholder"
+      style={{
+        background: 'linear-gradient(145deg, #FBF2E4 0%, #F6E9D5 52%, #FBF1E2 100%)',
+        border: '2px solid #D1BFA2',
+        boxShadow: 'inset 0 0 10px rgba(154, 126, 88, 0.08)'
+      }}>
+      <svg viewBox="0 0 412 611" aria-hidden="true"
+        className="absolute inset-0 h-full w-full"
+        preserveAspectRatio="xMidYMid meet">
+        <g transform="translate(53 198)" fill="#A88F70" opacity="0.78">
+          <rect x="0" y="67" width="306" height="178" rx="13" />
+          <path d="M13 67 L284 0 Q299 -4 304 11 L318 60 L43 127 Z" />
+          <path d="M19 67 L67 55 L104 91 L56 103 Z" fill="#F6E9D5"/>
+          <path d="M105 46 L153 34 L190 70 L142 82 Z" fill="#F6E9D5"/>
+          <path d="M191 25 L239 13 L276 49 L228 61 Z" fill="#F6E9D5"/>
+          <circle cx="25" cy="93" r="7" fill="#F6E9D5"/>
+          <circle cx="25" cy="135" r="7" fill="#F6E9D5"/>
+          <path d="M35 163 H269 M35 211 H269" fill="none" stroke="#F6E9D5" strokeWidth="7" strokeLinecap="round"/>
+          <path d="M154 211 V239" fill="none" stroke="#F6E9D5" strokeWidth="7" strokeLinecap="round"/>
+        </g>
+      </svg>
     </div>
   );
 }
@@ -136,7 +153,7 @@ export function CollectiveTop10() {
       {film ? poster(film, 'mx-auto block w-full aspect-[2/3] rounded-md shadow-sm') : (
         <EmptyPosterPlaceholder className="w-full aspect-[2/3]" />
       )}
-      <span className="mt-3 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-md"
+      <span className="cmc-collective-rank-badge mt-3 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-sm"
         style={{ background: accent, color: paper }}>{position}</span>
       <h3 title={film?.movie_title || ''} className="mt-3 w-full truncate text-center text-base sm:text-lg font-bold leading-snug">{film?.movie_title || 'TBD'}</h3>
       {film?.memberNames?.length > 0 && (
@@ -233,9 +250,9 @@ export default function PublicFinalLists() {
                             {item ? poster(item, 'cmc-member-poster mx-auto block w-full max-w-[250px] aspect-[2/3] rounded-md') : (
                               <EmptyPosterPlaceholder className="cmc-member-poster mx-auto w-full max-w-[250px] aspect-[2/3]" />
                             )}
-                            <span className="cmc-member-rank-badge">{index + 1}</span>
                           </div>
-                          <div title={item?.movie_title || ''} className="cmc-member-film-title mt-3 text-center text-xs md:text-sm font-semibold leading-snug">{item?.movie_title || 'TBD'}</div>
+                          <span className="cmc-member-rank-badge mt-2 inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-base font-black leading-none tabular-nums shadow-sm">{index + 1}</span>
+                          <div title={item?.movie_title || ''} className="cmc-member-film-title mt-2 text-center text-xs md:text-sm font-semibold leading-snug">{item?.movie_title || 'TBD'}</div>
                         </div>
                       );
                     })}
