@@ -493,3 +493,62 @@ h1, p { font-family: 'DM Sans', sans-serif; }
   }
   .cmc-collective-film-title { font-size:1rem !important; }
 }
+
+
+/* Mobile-only rank callout: stack the heading and CTA to prevent overlap. */
+@media (max-width: 640px) {
+  .cmc-rank-callout-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+  }
+  .cmc-rank-callout-copy {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 26px 18px 12px !important;
+    text-align: center !important;
+  }
+  .cmc-rank-callout-copy h2 {
+    align-items: center !important;
+    max-width: 100% !important;
+    font-size: clamp(1.65rem, 7vw, 2.15rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.045em !important;
+  }
+  .cmc-rank-callout-copy h2 > span {
+    white-space: normal !important;
+  }
+  .cmc-rank-callout-underline {
+    margin: 13px auto 0 !important;
+    width: 112px !important;
+  }
+  .cmc-open-list-button {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-self: center !important;
+    width: min(100% - 36px, 280px) !important;
+    min-height: 66px !important;
+    height: auto !important;
+    margin: 8px 18px 22px !important;
+    padding: 12px 18px !important;
+    gap: 12px !important;
+    border-radius: 14px !important;
+    font-size: 12px !important;
+  }
+  .cmc-open-list-icon {
+    font-size: 27px !important;
+  }
+  .cmc-open-list-divider {
+    width: 1px !important;
+    min-width: 1px !important;
+    height: 34px !important;
+  }
+  .cmc-open-list-button > span:last-child {
+    max-width: none !important;
+    line-height: 1.25 !important;
+  }
+}
