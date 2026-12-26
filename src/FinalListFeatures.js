@@ -333,7 +333,7 @@ export default function FinalListFeatures({ onOpenAdmin }) {
     <section id="rank-your-top10" className="cmc-rank-callout my-6 border rounded-2xl overflow-hidden" style={{ background: paper, borderColor: line, color: ink }}>
       <div className="cmc-rank-callout-inner">
         <div className="cmc-rank-callout-copy">
-          <h2>Rank Your Top 10 Films</h2>
+          <h2><span>Rank Your</span><span>Top <b className="cmc-callout-ten">10</b> Films</span></h2>
           <span className="cmc-rank-callout-underline" aria-hidden="true" />
         </div>
         <button type="button" onClick={() => setOpen(v => !v)} className="cmc-open-list-button">
