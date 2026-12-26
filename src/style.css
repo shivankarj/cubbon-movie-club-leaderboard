@@ -552,3 +552,71 @@ h1, p { font-family: 'DM Sans', sans-serif; }
     line-height: 1.25 !important;
   }
 }
+
+
+/* Final approved refinements: compact text-only login CTA and Option C member headings. */
+.cmc-rank-callout-inner {
+  grid-template-columns:minmax(0,1fr) auto !important;
+}
+.cmc-open-list-button {
+  width:max-content !important;
+  min-width:150px !important;
+  max-width:100% !important;
+  min-height:64px !important;
+  height:auto !important;
+  margin:0 !important;
+  padding:16px 34px !important;
+  border-radius:14px !important;
+  gap:0 !important;
+  flex-direction:row !important;
+  justify-content:center !important;
+  font-size:clamp(13px,1.3vw,16px) !important;
+}
+.cmc-open-list-button > span:last-child {
+  max-width:none !important;
+  text-align:center !important;
+  line-height:1.2 !important;
+}
+.cmc-member-list-heading {
+  align-items:flex-start !important;
+  gap:3px !important;
+  margin:0 0 30px !important;
+  padding:3px 0 3px 16px !important;
+  border-left:4px solid var(--cmc-rust);
+  text-align:left !important;
+}
+.cmc-member-list-heading > span:first-child {
+  text-align:left !important;
+}
+.cmc-member-list-top10 {
+  justify-content:flex-start !important;
+  gap:0 !important;
+  font-size:clamp(1.8rem,4vw,2.6rem) !important;
+  line-height:1 !important;
+}
+.cmc-member-list-top10 i { display:none !important; }
+
+@media (max-width:640px) {
+  .cmc-rank-callout-inner {
+    grid-template-columns:minmax(0,1fr) !important;
+    justify-items:center !important;
+  }
+  .cmc-open-list-button {
+    width:max-content !important;
+    min-width:150px !important;
+    max-width:calc(100% - 36px) !important;
+    min-height:58px !important;
+    height:auto !important;
+    margin:8px auto 22px !important;
+    padding:14px 32px !important;
+    border-radius:14px !important;
+    gap:0 !important;
+  }
+  .cmc-member-list-heading {
+    margin-bottom:24px !important;
+    padding-left:14px !important;
+  }
+  .cmc-member-list-top10 {
+    font-size:clamp(1.7rem,7vw,2.2rem) !important;
+  }
+}
