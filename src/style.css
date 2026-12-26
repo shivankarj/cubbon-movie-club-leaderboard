@@ -373,3 +373,53 @@ h1, p { font-family: 'DM Sans', sans-serif; }
   .cmc-member-poster-wrap:after { bottom:-22px; }
   .cmc-member-rank-badge { bottom:-18px; }
 }
+
+/* Approved refinements: compact mobile callout and original non-overlapping rank badges. */
+.cmc-rank-callout-inner { min-height:150px; }
+.cmc-collective-film > .cmc-collective-rank-badge {
+  width:40px !important; height:40px !important; min-width:40px !important;
+  margin-top:12px !important; padding:0 8px !important;
+  border-radius:9px !important; font-size:1.15rem !important;
+  box-shadow:0 3px 7px rgba(48,35,29,.12) !important;
+}
+.cmc-member-poster-wrap:after { display:none !important; }
+.cmc-member-rank-badge {
+  position:static !important; left:auto !important; bottom:auto !important;
+  transform:none !important; display:inline-flex !important;
+  width:36px !important; height:36px !important; min-width:36px !important;
+  aspect-ratio:auto !important; margin-top:8px !important;
+  border-radius:9px !important; background:var(--cmc-rust) !important;
+  color:#fff8ed !important; font-size:1rem !important;
+  box-shadow:0 3px 7px rgba(48,35,29,.12) !important;
+}
+@media (min-width:641px) {
+  .cmc-collective-film > .cmc-collective-rank-badge {
+    width:48px !important; height:48px !important; min-width:48px !important;
+    font-size:1.25rem !important;
+  }
+}
+@media (max-width:640px) {
+  .cmc-rank-callout-inner {
+    grid-template-columns:minmax(0,1fr) minmax(126px,40%);
+    min-height:116px !important;
+    align-items:stretch;
+  }
+  .cmc-rank-callout-copy { padding:14px 10px 14px 18px !important; }
+  .cmc-rank-callout-copy h2 {
+    font-size:clamp(1.2rem,5vw,1.65rem) !important;
+    line-height:1.12 !important;
+  }
+  .cmc-rank-callout-underline { width:88px !important; height:4px !important; margin-top:9px !important; }
+  .cmc-open-list-button {
+    flex-direction:row !important; align-items:center; justify-content:center;
+    gap:8px !important; padding:10px 8px !important;
+    border-radius:0 20px 20px 0 !important; font-size:10px !important;
+  }
+  .cmc-open-list-icon { font-size:22px !important; }
+  .cmc-open-list-divider {
+    width:1px !important; min-width:1px; height:34px !important;
+  }
+  .cmc-open-list-button > span:last-child { max-width:68px !important; line-height:1.25 !important; }
+  .cmc-member-poster-wrap { margin-bottom:0 !important; }
+  .cmc-member-poster-wrap:after { display:none !important; }
+}
