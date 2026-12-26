@@ -620,3 +620,46 @@ h1, p { font-family: 'DM Sans', sans-serif; }
     font-size:clamp(1.7rem,7vw,2.2rem) !important;
   }
 }
+
+
+/* Approved member Top 10 layout: centred beige pill above each poster, left-aligned truncated title below. */
+.cmc-member-film {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  min-width:0;
+}
+.cmc-member-film .cmc-member-rank-badge {
+  position:static !important;
+  align-self:center !important;
+  transform:none !important;
+  display:inline-flex !important;
+  width:72px !important;
+  min-width:72px !important;
+  height:34px !important;
+  aspect-ratio:auto !important;
+  margin:0 auto 10px !important;
+  padding:0 14px !important;
+  border:0 !important;
+  border-radius:999px !important;
+  background:#F4D7B0 !important;
+  color:#96391F !important;
+  font-size:1.15rem !important;
+  font-weight:800 !important;
+  line-height:1 !important;
+  box-shadow:none !important;
+}
+.cmc-member-film .cmc-member-poster-wrap {
+  width:100%;
+  margin:0 auto !important;
+}
+.cmc-member-film .cmc-member-film-title {
+  width:100%;
+  min-width:0;
+  margin-top:9px !important;
+  text-align:left !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  overflow-wrap:normal !important;
+}
