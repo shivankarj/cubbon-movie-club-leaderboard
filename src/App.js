@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import FinalListHero from './FinalListHero';
-import { CollectiveTop10 } from './PublicFinalLists';
+import FinalListFeatures from './FinalListFeatures';
+import PublicFinalLists, { CollectiveTop10 } from './PublicFinalLists';
 import authClient from './supabaseAuthClient';
 
 // Browser polyfill so browser runtimes never throw on process.env
@@ -1464,7 +1465,13 @@ export default function App() {
         {currentPage === 'public' && (
           <div className="space-y-6">
             <FinalListHero />
-            {publicTab === 'home' && <CollectiveTop10 />}
+            {publicTab === 'home' && (
+              <div className="cmc-home-sections">
+                <CollectiveTop10 />
+                <FinalListFeatures />
+                <PublicFinalLists />
+              </div>
+            )}
 
             {publicTab === 'activity' && (
               <div className="space-y-8">
