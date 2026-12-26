@@ -9,7 +9,8 @@ export default function FinalListHero() {
           <h1 id="cmc-hero-title">
             <span>THE</span>
             <span>FINAL</span>
-            <span>LIST <b>2026</b></span>
+            <span>LIST</span>
+            <span><b>2026</b></span>
           </h1>
           <p>Ranking the best films of the year</p>
         </div>
