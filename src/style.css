@@ -175,3 +175,35 @@ h1, p { font-family: 'DM Sans', sans-serif; }
   .cmc-title-masthead h1 { font-size: clamp(3.15rem, 15vw, 4.6rem); }
   .cmc-collective-film > span { width: 64px; height: 64px; min-width: 64px !important; font-size: 1.7rem !important; }
 }
+
+
+/* Restored member login and member Top 10 feed, matched to the annual ranking style. */
+.cmc-home-sections { display:flex; flex-direction:column; gap:30px; }
+.cmc-home-sections > section:not(.cmc-collective-panel) {
+  border:1px solid var(--cmc-line);
+  border-radius:12px;
+  background:rgba(251,246,236,.94);
+  padding:clamp(16px,3vw,28px);
+  box-shadow:0 5px 18px rgba(61,43,29,.07);
+}
+.cmc-home-sections .cmc-member-list-card {
+  border:1px solid var(--cmc-line) !important;
+  border-radius:12px !important;
+  background:rgba(251,246,236,.96) !important;
+  box-shadow:0 5px 18px rgba(61,43,29,.07) !important;
+}
+.cmc-home-sections .cmc-member-list-card h3 {
+  color:var(--cmc-ink);
+  font-family:'Playfair Display',Georgia,serif !important;
+  letter-spacing:-.025em !important;
+}
+.cmc-home-sections .cmc-member-list-card [class*="rounded-lg"] {
+  border-radius:10px !important;
+}
+.cmc-home-sections .cmc-member-list-card img {
+  border:1px solid #c6ae8c;
+  box-shadow:0 7px 15px rgba(48,35,29,.14);
+}
+.cmc-home-sections button {
+  border-radius:5px;
+}
