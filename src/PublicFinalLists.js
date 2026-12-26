@@ -4,33 +4,6 @@ import authClient from './supabaseAuthClient';
 const supabase = authClient;
 const ink = '#252923', paper = '#F4F0E7', memberPaper = '#F0EBE1', muted = '#77766E', accent = '#B64D36', line = '#D8D0C2';
 
-function EmptyPosterPlaceholder({ className = '' }) {
-  return (
-    <div className={className + ' relative overflow-hidden rounded-xl'}
-      role="img" aria-label="Clapperboard placeholder"
-      style={{
-        background: 'linear-gradient(145deg, #FBF2E4 0%, #F6E9D5 52%, #FBF1E2 100%)',
-        border: '2px solid #D1BFA2',
-        boxShadow: 'inset 0 0 10px rgba(154, 126, 88, 0.08)'
-      }}>
-      <svg viewBox="0 0 412 611" aria-hidden="true"
-        className="absolute inset-0 h-full w-full"
-        preserveAspectRatio="xMidYMid meet">
-        <g transform="translate(53 198)" fill="#A88F70" opacity="0.78">
-          <rect x="0" y="67" width="306" height="178" rx="13" />
-          <path d="M13 67 L284 0 Q299 -4 304 11 L318 60 L43 127 Z" />
-          <path d="M19 67 L67 55 L104 91 L56 103 Z" fill="#F6E9D5"/>
-          <path d="M105 46 L153 34 L190 70 L142 82 Z" fill="#F6E9D5"/>
-          <path d="M191 25 L239 13 L276 49 L228 61 Z" fill="#F6E9D5"/>
-          <circle cx="25" cy="93" r="7" fill="#F6E9D5"/>
-          <circle cx="25" cy="135" r="7" fill="#F6E9D5"/>
-          <path d="M35 163 H269 M35 211 H269" fill="none" stroke="#F6E9D5" strokeWidth="7" strokeLinecap="round"/>
-          <path d="M154 211 V239" fill="none" stroke="#F6E9D5" strokeWidth="7" strokeLinecap="round"/>
-        </g>
-      </svg>
-    </div>
-  );
-}
 
 function usePublishedFinalLists(channelSuffix) {
   const [lists, setLists] = useState([]);
@@ -173,11 +146,10 @@ export function CollectiveTop10() {
         {!loading && !error && (
           <div className="space-y-5">
             <div className="cmc-collective-ranking-list flex flex-col items-center gap-6">
-              {Array.from({ length: 10 }, (_, index) => {
-                const film = rankings[index];
+              {rankings.map((film, index) => {
                 const position = index + 1;
                 return (
-                  <article key={film ? film.key : 'pending-' + position}
+                  <article key={film.key}
                     className="cmc-collective-ranking-card w-full max-w-[640px] rounded-xl border p-3 sm:p-5"
                     style={{ borderColor: line, background: memberPaper }}>
                     {filmDetails(film, position)}
