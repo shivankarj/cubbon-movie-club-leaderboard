@@ -155,7 +155,7 @@ export function CollectiveTop10() {
       )}
       <span className="cmc-collective-rank-badge mt-3 inline-flex h-10 min-w-10 sm:h-12 sm:min-w-12 items-center justify-center rounded-lg px-2 text-lg sm:text-xl font-black leading-none tabular-nums shadow-sm"
         style={{ background: accent, color: paper }}>{position}</span>
-      <h3 title={film?.movie_title || ''} className="mt-3 w-full truncate text-center text-base sm:text-lg font-bold leading-snug">{film?.movie_title || 'TBD'}</h3>
+      <h3 title={film?.movie_title || ''} className="cmc-collective-film-title mt-3 w-full text-center text-base sm:text-lg font-bold leading-snug">{film?.movie_title || 'TBD'}</h3>
       {film?.memberNames?.length > 0 && (
         <p className="cmc-ranked-by mt-3 text-center">
           <span className="cmc-ranked-by-label">Ranked by</span>
