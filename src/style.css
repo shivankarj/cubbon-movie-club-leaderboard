@@ -709,3 +709,17 @@ h1, p { font-family: 'DM Sans', sans-serif; }
   margin:0 auto !important;
 }
 
+
+
+/* Allow movie titles up to two centred lines, then truncate with an ellipsis. */
+.cmc-member-film .cmc-member-film-title,
+.cmc-collective-film .cmc-collective-film-title {
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:2 !important;
+  white-space:normal !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  overflow-wrap:anywhere !important;
+  text-align:center !important;
+}
