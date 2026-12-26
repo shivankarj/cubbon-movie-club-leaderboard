@@ -213,12 +213,12 @@ export default function PublicFinalLists() {
                   </h3>
                   <div className="cmc-member-poster-grid grid grid-cols-2 gap-x-4 gap-y-9">
                     {rankedItems.map((item, index) => (
-                      <div key={item.id} className="cmc-member-film min-w-0 text-center">
+                      <div key={item.id} className="cmc-member-film min-w-0">
+                        <span className="cmc-member-rank-badge">{index + 1}</span>
                         <div className="cmc-member-poster-wrap">
                           {poster(item, 'cmc-member-poster mx-auto block w-full max-w-[250px] aspect-[2/3] rounded-md')}
                         </div>
-                        <span className="cmc-member-rank-badge mt-2 inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-base font-black leading-none tabular-nums shadow-sm">{index + 1}</span>
-                        <div title={item.movie_title || ''} className="cmc-member-film-title mt-2 text-center text-xs md:text-sm font-semibold leading-snug">{item.movie_title}</div>
+                        <div title={item.movie_title || ''} className="cmc-member-film-title mt-2 text-left text-xs md:text-sm font-semibold leading-snug">{item.movie_title}</div>
                       </div>
                     ))}
                   </div>
