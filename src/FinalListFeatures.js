@@ -330,16 +330,17 @@ export default function FinalListFeatures({ onOpenAdmin }) {
   }
 
   return (
-    <section id="rank-your-top10" className="my-6 border rounded-2xl overflow-hidden" style={{ background: paper, borderColor: line, color: ink }}>
-      <div className="grid grid-cols-[minmax(0,1fr)_104px] sm:grid-cols-[minmax(0,1fr)_160px]">
-        <div className="flex items-center px-4 py-3 sm:px-6 sm:py-4">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold uppercase leading-tight tracking-tight" style={{ fontFamily: "'Syncopate', sans-serif" }}>Rank Your Top 10 Films</h2>
+    <section id="rank-your-top10" className="cmc-rank-callout my-6 border rounded-2xl overflow-hidden" style={{ background: paper, borderColor: line, color: ink }}>
+      <div className="cmc-rank-callout-inner">
+        <div className="cmc-rank-callout-copy">
+          <h2>Rank Your Top 10 Films</h2>
+          <span className="cmc-rank-callout-underline" aria-hidden="true" />
         </div>
-        <div className="flex items-center justify-center p-2 sm:p-3" style={{ background: accent }}>
-          <button type="button" onClick={() => setOpen(v => !v)} className="w-full px-2 sm:px-4 py-3 rounded-lg border text-xs sm:text-sm font-bold uppercase tracking-wider" style={{ borderColor: paper, color: paper }}>
-            {open ? 'Close' : session ? 'Open my list' : 'Login'}
-          </button>
-        </div>
+        <button type="button" onClick={() => setOpen(v => !v)} className="cmc-open-list-button">
+          <span className="cmc-open-list-icon" aria-hidden="true">🎬</span>
+          <span className="cmc-open-list-divider" aria-hidden="true" />
+          <span>{open ? 'Close' : session ? 'Open my list' : 'Login'}</span>
+        </button>
       </div>
 
       {open && (
